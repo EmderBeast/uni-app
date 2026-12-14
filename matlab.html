@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MATLAB-Praktikum · Testat-Vorbereitung</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f7f3,#0e1613);--card:light-dark(#ffffff,#16211d);--ink:light-dark(#17211d,#e9efe9);--mute:light-dark(#5c6b64,#9fb0a7);
+--line:light-dark(#e3e6df,#26352f);--board:#1d4434;--board2:#173729;--chalk:#f3f1e7;--yel:#f5c84c;--m:#3b74e0;--ok:#1f9d55;--bad:#cf3553;
+--code:light-dark(#f2f4ef,#0b120f)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Source Sans 3",system-ui,sans-serif}
+h1,h2,h3{font-family:Lexend,system-ui,sans-serif;line-height:1.15;margin:0;text-wrap:balance}
+h2{font-size:24px;margin:0 0 10px}h3{font-size:17px;margin:18px 0 6px}
+a{color:inherit}button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:0 max(4vw,16px)}
+.board{background:radial-gradient(120% 90% at 20% 0%,#245641 0%,var(--board) 45%,var(--board2) 100%);color:var(--chalk);padding:18px 0 22px}
+.board a.back{text-decoration:none;font-weight:600;font-size:14px;opacity:.85}
+.board h1{font-size:clamp(24px,4vw,34px);margin-top:10px}
+.board p{margin:6px 0 0;opacity:.9;max-width:680px}
+.dl{display:inline-flex;gap:10px;align-items:baseline;margin-top:12px;background:rgba(255,255,255,.1);border-radius:12px;padding:8px 14px}
+.dl b{font-family:Lexend;color:var(--yel);font-size:28px}
+nav.toc{position:sticky;top:0;z-index:4;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:8px;padding-bottom:8px}
+nav.toc a{white-space:nowrap;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:14px;font-weight:600}
+nav.toc a.done{border-color:var(--ok)}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin:20px 0}
+.kick{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--m)}
+pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow-x:auto;font:14px/1.5 "JetBrains Mono",ui-monospace,monospace;margin:10px 0}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.92em;background:var(--code);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.c{color:#6b8f7d}
+.why{border:2px dashed var(--yel);border-radius:14px;padding:14px 16px;margin:16px 0;background:light-dark(#fffbea,#1d1f12)}
+.why>strong{font-family:Lexend;display:block;margin-bottom:6px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:7px 14px;font-weight:600;min-height:40px}
+.btn.pri{background:var(--board);color:var(--chalk);border-color:var(--board)}
+.btn[aria-pressed=true]{background:var(--m);color:#fff;border-color:var(--m)}
+canvas{width:100%;max-width:640px;height:auto;display:block;border-radius:10px;background:var(--code);border:1px solid var(--line)}
+.live{font:15px "JetBrains Mono",monospace}
+details{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:10px 0}
+details summary{cursor:pointer;font-weight:600}
+details[open] summary{margin-bottom:6px}
+.task{font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.mat{display:inline-grid;grid-template-columns:repeat(2,44px);gap:4px;padding:4px 8px;border-left:2px solid var(--ink);border-right:2px solid var(--ink);border-radius:6px;font:600 16px "JetBrains Mono";text-align:center}
+.mat span{padding:4px 0;border-radius:6px}
+.mat span.hi{background:var(--yel);color:#17211d}
+.ws{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.box{border:2px solid var(--line);border-radius:12px;padding:10px;min-height:110px}
+.box h4{margin:0 0 6px;font-family:Lexend;font-size:14px}
+.var{display:inline-block;background:var(--m);color:#fff;border-radius:8px;padding:2px 8px;margin:3px;font:600 14px "JetBrains Mono";animation:pop .35s}
+.var.loc{background:#8a5ad8}.var.gone{opacity:.25;text-decoration:line-through}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+.q{border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
+.opts{display:grid;gap:6px;margin-top:8px}
+.opts button{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px}
+.opts button.right{border-color:var(--ok);background:light-dark(#e7f6ec,#12301f)}
+.opts button.wrong{border-color:var(--bad);background:light-dark(#fbe9ec,#3a1820)}
+.fb{margin-top:6px;font-size:15px}
+.score{font-family:Lexend;font-size:20px}
+.tip{border-left:4px solid var(--m);padding:4px 12px;margin:10px 0;color:var(--mute)}
+.warn{border-left:4px solid var(--bad);padding:4px 12px;margin:10px 0}
+.mark{float:right}
+/* Handy: kein seitliches Wackeln (12.12.) */
+html,body{overflow-x:hidden}
+@supports(overflow:clip){html,body{overflow-x:clip}}
+body{overscroll-behavior-x:none}
+img,video,iframe{max-width:100%}
+.katex-display{overflow-x:auto;overflow-y:hidden;max-width:100%}
+pre{overflow-x:auto}
+@media(max-width:600px){table{display:block;overflow-x:auto;width:auto;max-width:100%}}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="design2.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<header class="board"><div class="wrap">
+  <a class="back" href="index.html">← zurück zur Uni-App</a>
+  <h1>MATLAB-Praktikum Mathe 1</h1>
+  <p>Alles fürs Testat: die Praktikumsfolien von Prof. Gurris, die Anleitungen von Jörn Becker und das Wiederholungsblatt „Praktikum 6“, mit geprüften Lösungen zum Üben.</p>
+  <div class="dl"><b id="dleft">–</b><span id="dtxt">Tage bis zur Onramp-Frist (Do 17.12., deine Praktikumseinheit)</span></div>
+</div></header>
+<nav class="toc"><div class="wrap" id="toc"></div></nav>
+<main class="wrap">
+
+<section id="s0" data-t="Überblick">
+  <div class="kick">Start</div><h2>Was verlangt wird</h2>
+  <table>
+    <tr><th>Was</th><th>Details</th></tr>
+    <tr><td>MathWorks-Onramp</td><td>Laut Moodle Pflicht zum Bestehen des Praktikums Mathe 1. Dauert ca. 2 Std., du kannst jederzeit pausieren. Frist ist die Praktikumseinheit am 16./17.12.2026, du brauchst ein MathWorks-Konto. <a href="https://matlabacademy.mathworks.com/details/matlab-onramp/gettingstarted" target="_blank" rel="noopener">Zum Kurs ↗</a></td></tr>
+    <tr><td>Anwesenheit</td><td>In den Praktikumseinheiten Pflicht, damit im 2. Semester alle Themen da sind.</td></tr>
+    <tr><td>Testat</td><td>Eine Probe ist das Wiederholungsblatt „Praktikum 6“ (Abschnitt 7): Symbolic Math, Skript, function, Plot. Abschnitt 7b hat die Liste aller Aufgabentypen und eine zweite Probe mit neuen Zahlen. Termin und genaue Aufgaben sind noch nicht angekündigt.</td></tr>
+  </table>
+  <p class="tip">So lernst du hier am besten: Lies die Abschnitte 1–6 und spiel mit den gelben Kästen. Dann löst du Abschnitt 7 selbst, erst danach klappst du die Lösungen auf. Das Quiz am Ende zeigt dir, wo es noch hakt. Haken setzen mit „✓ verstanden“.</p>
+</section>
+
+<section id="s1" data-t="1 Grundlagen">
+  <div class="kick">Folien 9–11</div><h2>1 · Variablen, double und sym</h2>
+  <p>In MATLAB legst du eine Variable einfach mit <code>=</code> an, deklarieren musst du nichts. Mit <code>;</code> am Ende unterdrückst du die Ausgabe. Weist du nichts zu, landet das Ergebnis in <code>ans</code>. Groß- und Kleinschreibung zählen: <code>a</code> und <code>A</code> sind zwei verschiedene Variablen.</p>
+<pre><code>a = 5;           <span class="c">% keine Ausgabe wegen ;</span>
+b = a*2          <span class="c">% b = 10</span>
+3+4              <span class="c">% ans = 7</span>
+who / whos       <span class="c">% Variablen anzeigen (whos mit Größe und Typ)</span>
+clear a          <span class="c">% eine Variable löschen, clear = alle</span>
+help log / doc log   <span class="c">% Hilfe</span></code></pre>
+  <div class="why"><strong>Was steckt dahinter? Die Waage mit 16 Ziffern</strong>
+    Eine <code>double</code>-Zahl ist wie ein Zettel mit begrenztem Platz: 2/3 = 0,6666… passt nicht ganz drauf und wird nach etwa 16 Stellen abgeschnitten. <code>sym(2/3)</code> speichert dagegen den Bruch selbst, also exakt. Schieb den Regler und schau, wie viele Ziffern ein Zettel fasst:
+    <div class="row"><label>Ziffern auf dem Zettel: <input type="range" id="dg" min="2" max="17" value="4"></label></div>
+    <div class="live" id="dgout"></div>
+  </div>
+<pre><code>x1 = 2/3         <span class="c">% 0.6667  (double, gerundet)</span>
+x2 = sym(2/3)    <span class="c">% 2/3     (symbolisch, exakt, nicht eingerückt)</span>
+double(x2)       <span class="c">% zurück in eine Dezimalzahl</span></code></pre>
+  <p class="row"><button class="btn mark" data-s="s1">✓ verstanden</button></p>
+</section>
+
+<section id="s2" data-t="2 Vektoren & Matrizen">
+  <div class="kick">Folien 12–29</div><h2>2 · Vektoren, Matrizen, LGS</h2>
+<pre><code>v = [1 2 3]          <span class="c">% Zeilenvektor (Leerzeichen oder Komma)</span>
+w = [1; 2; 3]        <span class="c">% Spaltenvektor (Semikolon)</span>
+a = 1:2:9            <span class="c">% 1 3 5 7 9   Start:Schritt:Ende</span>
+x = linspace(-3,3)   <span class="c">% 100 Werte von -3 bis 3</span>
+A = [1 2 3; 4 5 6]   <span class="c">% 2x3-Matrix, Zeilen mit ; trennen</span>
+A(2,3)               <span class="c">% 6   Zeile 2, Spalte 3</span>
+A(:,1)               <span class="c">% ganze 1. Spalte</span>
+v(end)               <span class="c">% letztes Element</span>
+v(2) = []            <span class="c">% Element löschen</span>
+A'                   <span class="c">% transponieren</span>
+size(A), length(v), numel(A)
+sum(v), prod(v), max(v), min(v), [m,i] = max(v)
+dot(a,b), cross(a,b), norm(a)      <span class="c">% Skalarprodukt, Kreuzprodukt, Betrag</span>
+zeros(2,3), ones(2), eye(3)        <span class="c">% Null-, Eins-, Einheitsmatrix</span>
+det(A), inv(A), rank(A)
+x = A\b                            <span class="c">% LGS Ax=b lösen (besser als inv(A)*b)</span></code></pre>
+  <div class="why"><strong>Was steckt dahinter? Der Punkt macht den Unterschied</strong>
+    <code>*</code> ist echte Matrixmultiplikation: Zeile mal Spalte, dann aufsummiert. <code>.*</code> heißt dagegen „Partner mit Partner“, jedes Feld nur mit seinem Gegenstück an derselben Stelle. Klick auf ein Ergebnisfeld und sieh, welche Zahlen beteiligt sind.
+    <div class="row"><button class="btn" id="opm" aria-pressed="true">A * B</button><button class="btn" id="ope" aria-pressed="false">A .* B</button></div>
+    <div class="row" style="gap:16px">
+      <div>A<br><div class="mat" id="mA"></div></div><div style="font:700 22px Lexend" id="opsym">*</div>
+      <div>B<br><div class="mat" id="mB"></div></div><div style="font:700 22px Lexend">=</div>
+      <div>Ergebnis<br><div class="mat" id="mC"></div></div>
+    </div>
+    <div class="live" id="mcalc">Klick ein Feld im Ergebnis an.</div>
+  </div>
+  <p class="warn">Häufigster Fehler: <code>x^2</code> bei einem Vektor x. Richtig ist <code>x.^2</code>, genauso <code>./</code> und <code>.*</code>, sobald elementweise gerechnet wird.</p>
+  <h3>Übung (Folie 22)</h3>
+  <p>A=[1 3;2 6;1 3], B=[1 2 3;2 1 2;3 2 1], x=[0 4 -3], y=[1;1]. Berechne a) xB b) Ay c) B²+AAᵀ d) (AᵀB)(AᵀB)ᵀ</p>
+  <details><summary>Lösung</summary><pre><code>x*B             <span class="c">% [-1 -2 5]</span>
+A*y             <span class="c">% [4; 8; 4]</span>
+B^2 + A*A'      <span class="c">% [24 30 20; 30 49 30; 20 30 24]</span>
+(A'*B)*(A'*B)'  <span class="c">% [164 492; 492 1476]</span></code></pre></details>
+  <h3>Übung (Folie 26)</h3>
+  <p>A=[1 2 3;4 5 6;7 8 9], v=[7 5 3]ᵀ, w=[3 6]ᵀ. a) C = A und Aᵀ nebeneinander b) D = C mit −C darunter c) 3. Zeile und 4. Spalte aus D löschen d) u = w und v untereinander e) u(2)=5.7, letzter Eintrag −9.15</p>
+  <details><summary>Lösung</summary><pre><code>C = [A A'];
+D = [C; -C];
+D(3,:) = []; D(:,4) = [];
+u = [w; v];          <span class="c">% [3;6;7;5;3]</span>
+u(2) = 5.7; u(end) = -9.15;</code></pre></details>
+  <h3>Übung (Folie 29)</h3>
+  <p>Löse Ax=v und By=w mit B=[3 2;4 5] einmal mit <code>inv</code>, einmal mit <code>\</code>. Vergleiche mit <code>norm(x1-x2)</code> und berechne <code>det</code>. Was fällt auf?</p>
+  <details><summary>Lösung</summary><pre><code>y1 = inv(B)*w;  y2 = B\w;   <span class="c">% beide [0.4286; 0.8571]</span>
+norm(y1-y2)                 <span class="c">% ~0</span>
+det(B)                      <span class="c">% 7</span>
+det(A)                      <span class="c">% 0  -> A singulär!</span></code></pre>
+  Auffällig: det(A) = 0, weil die Zeilen von A linear abhängig sind. <code>inv(A)</code> und <code>A\v</code> geben deshalb Warnungen und unbrauchbare Werte aus, Ax=v hat keine eindeutige Lösung.</details>
+  <p class="row"><button class="btn mark" data-s="s2">✓ verstanden</button></p>
+</section>
+
+<section id="s3" data-t="3 Skript & function">
+  <div class="kick">Folien 30–34 · Anleitungen Becker</div><h2>3 · Skript gegen function</h2>
+  <table>
+    <tr><th></th><th>Skript</th><th>function</th></tr>
+    <tr><td>Anlegen</td><td>New Script</td><td>New › Function</td></tr>
+    <tr><td>Ein-/Ausgabe</td><td>keine Parameter</td><td><code>function [out1,out2] = name(in1,in2)</code></td></tr>
+    <tr><td>Variablen</td><td>teilt den Workspace, sieht alles und hinterlässt alles</td><td>eigener lokaler Workspace („Black Box“), lokale Variablen verschwinden danach</td></tr>
+    <tr><td>Speichern</td><td>Name nach den Variablenregeln, im Current Folder</td><td><b>Dateiname = Funktionsname</b>, im Current Folder</td></tr>
+    <tr><td>Starten</td><td>Name ohne .m eintippen oder grüner Pfeil (Run)</td><td>mit Argumenten aufrufen: <code>[a,b] = name(3,4)</code></td></tr>
+    <tr><td>Ausgabe</td><td>darf ausgeben</td><td>alles mit <code>;</code> abschließen, nichts selbst ausgeben</td></tr>
+  </table>
+  <p>Becker verlangt im Praktikum einen help-Kommentarblock mit den Begriffen <b>Autor:in, Datum, Eingabeargumente, Ausgabeargumente</b>. Die erste Leerzeile beendet diesen Block, mittendrin darf also keine stehen.</p>
+<pre><code>function [y, i, j] = maxentry2(A)
+<span class="c">% MAXENTRY2 betragsmaessig groesster Matrixeintrag</span>
+<span class="c">% Autor:in: Emre   Datum: 12.12.2026</span>
+<span class="c">% Eingabeargumente: A - Matrix</span>
+<span class="c">% Ausgabeargumente: y - groesster Betrag, i/j - Zeile/Spalte</span>
+
+[x, k] = max(abs(A));     <span class="c">% spaltenweise Maxima</span>
+[y, j] = max(x);
+i = k(j);
+end</code></pre>
+  <p>Ruft man <code>maxentry2(A)</code> ohne <code>[ ]</code> auf, kommt nur der erste Rückgabewert heraus (in <code>ans</code>). Ausgaben lassen sich von rechts weglassen: <code>[y,i] = maxentry2(A)</code>.</p>
+  <div class="why"><strong>Was steckt dahinter? Gemeinsamer Schreibtisch gegen geschlossenes Büro</strong>
+    Ein Skript arbeitet an deinem Schreibtisch (Workspace): Es nimmt sich, was dort liegt, und lässt alles liegen. Eine function sitzt in einem eigenen Büro: Sie bekommt nur, was du ihr durch die Tür reichst (Eingabe), und gibt nur das Ergebnis zurück.
+    <div class="row"><button class="btn" id="wsr">Reset: a=2, b=3 im Workspace</button><button class="btn pri" id="wss">Skript ausführen: c = a+b</button><button class="btn pri" id="wsf">function aufrufen: s = summe(a,b)</button></div>
+    <div class="ws"><div class="box"><h4>Workspace (Schreibtisch)</h4><div id="wsW"></div></div><div class="box"><h4>Workspace der function (Büro)</h4><div id="wsF"></div></div></div>
+    <div class="live" id="wsT"></div>
+  </div>
+  <p class="tip">Skript testen wie Becker: Gib erst <code>clear</code> ein und starte dann das Skript. Kommt „Undefined function or variable“, hast du eine Variable nur im Command Window definiert und nicht im Skript selbst.</p>
+  <h3>Ein- und Ausgabe</h3>
+<pre><code>A = input('Matrix eingeben: ');            <span class="c">% Benutzereingabe</span>
+disp('Hallo')                               <span class="c">% Text ausgeben</span>
+disp(['Ergebnis: ' num2str(s)])             <span class="c">% Text + Zahl</span>
+fprintf('Flaeche: %g FE\n', F)              <span class="c">% formatiert, \n = neue Zeile</span>
+f = @(x) x.^2 + 1;   f(3)                   <span class="c">% anonyme Funktion (Handle)</span></code></pre>
+  <p class="row"><button class="btn mark" data-s="s3">✓ verstanden</button></p>
+</section>
+
+<section id="s4" data-t="4 if & Schleifen">
+  <div class="kick">Folien 35–45</div><h2>4 · Verzweigungen und Schleifen</h2>
+<pre><code>if x == 0
+    disp('x ist Null.')
+elseif mod(x,2) == 0
+    disp('x ist gerade.')
+else
+    disp('x ist ungerade.')
+end
+
+switch monat
+    case {1,2,3}, q = 1;
+    case {4,5,6}, q = 2;
+    otherwise,    disp('anderes Quartal')
+end
+
+s = 0;
+for k = 1:10          <span class="c">% feste Anzahl</span>
+    s = s + k;
+end
+
+while abs(x*x - a) > 1e-12   <span class="c">% solange Bedingung wahr</span>
+    x = 0.5*(x + a/x);       <span class="c">% babylonisches Wurzelziehen</span>
+end</code></pre>
+  <p>Vergleiche: <code>==</code> gleich, <code>~=</code> ungleich, <code>&amp;&amp;</code> und, <code>||</code> oder. <code>break</code> verlässt die Schleife. Eine Endlosschleife brichst du mit Strg+C ab.</p>
+  <div class="why"><strong>Was steckt dahinter? Die for-Schleife als Zählwerk</strong>
+    Bei jedem Durchlauf bekommt <code>k</code> den nächsten Wert, und <code>s</code> wächst um k. Geh Schritt für Schritt durch:
+    <div class="row"><button class="btn pri" id="lpS">nächster Durchlauf</button><button class="btn" id="lpR">zurück auf Anfang</button></div>
+    <div class="live" id="lpO"></div>
+  </div>
+  <h3>Übung</h3>
+  <p class="task">Schreibe eine Schleife, die das Produkt 1·2·…·n berechnet (n!), und prüfe das Ergebnis mit <code>prod(1:n)</code>.</p>
+  <details><summary>Lösung</summary><pre><code>n = 5; p = 1;
+for k = 1:n
+    p = p*k;
+end
+disp(p)          <span class="c">% 120</span>
+prod(1:n)        <span class="c">% 120, ohne Schleife</span></code></pre></details>
+  <p class="row"><button class="btn mark" data-s="s4">✓ verstanden</button></p>
+</section>
+
+<section id="s5" data-t="5 Symbolic Math">
+  <div class="kick">Folien 56–70</div><h2>5 · Symbolic Math Toolbox</h2>
+  <p>Damit rechnet MATLAB wie du auf Papier, mit Buchstaben statt Zahlen. Zuerst brauchst du eine symbolische Variable: <code>syms x</code>.</p>
+  <table>
+    <tr><th></th><th>symbolische Funktion</th><th>symbolischer Ausdruck</th></tr>
+    <tr><td>Definition</td><td><code>f(x) = x^3+3*x^2-3*x-1</code></td><td><code>g = x^3+3*x^2-3*x-1</code></td></tr>
+    <tr><td>Wert bei x=5</td><td><code>f(5)</code> → 184</td><td><code>subs(g,x,5)</code> → 184</td></tr>
+    <tr><td>Ableitung</td><td><code>diff(f)</code> ist wieder eine Funktion df(x)</td><td><code>diff(g)</code> ist ein Ausdruck</td></tr>
+  </table>
+<pre><code>syms x
+f(x) = x^2 + 2*x - 3;
+diff(f)                     <span class="c">% 2*x + 2</span>
+diff(f, x, 2)               <span class="c">% 2. Ableitung: 2</span>
+int(f)                      <span class="c">% x^3/3 + x^2 - 3*x</span>
+int(f, 0, 1)                <span class="c">% bestimmtes Integral von 0 bis 1</span>
+solve(f == 0)               <span class="c">% Nullstellen: -3 und 1</span>
+solve(diff(f) == 0)         <span class="c">% Extremstelle: -1</span>
+limit((x^2-4)/(x-2), x, 2)  <span class="c">% 4</span>
+limit(1/x, x, inf)          <span class="c">% 0</span>
+limit(1/x, x, 0, 'right')   <span class="c">% Inf</span>
+simplify, expand, factor, collect
+taylor(exp(x), x, 'Order', 4)   <span class="c">% 1 + x + x^2/2 + x^3/6</span>
+double(...), vpa(..., 6)    <span class="c">% Ergebnis als Dezimalzahl</span>
+sym2poly(x^2+2*x-3)         <span class="c">% [1 2 -3]</span>
+
+syms y(t)                                   <span class="c">% DGL lösen</span>
+dsolve(diff(y) + y == 0, y(0) == 1)         <span class="c">% exp(-t)</span></code></pre>
+  <div class="why"><strong>Was steckt dahinter? diff ist die Steigung, solve ist die Suche nach null</strong>
+    Schieb den Punkt über den Graphen von f(x) = x³+3x²−3x−1. Die Tangente zeigt dir, was <code>diff(f)</code> an dieser Stelle ausrechnet. Wird sie waagerecht, findet <code>solve(diff(f)==0)</code> genau diese Stelle.
+    <canvas id="cv5" width="640" height="300"></canvas>
+    <div class="row"><label>x = <input type="range" id="x5" min="-4" max="1.6" step="0.01" value="-1.5"></label><span class="live" id="o5"></span></div>
+  </div>
+  <h3>Code lesen (Folie 63)</h3>
+  <p>Was kommt heraus? <code>syms x y; f(x)=x^2+2*x-3; g=x^2+y^2-2*x; diff(g); diff(f,x,7)</code></p>
+  <details><summary>Lösung</summary><code>diff(g)</code> = 2x − 2, weil ohne Angabe nach x abgeleitet wird (x ist die „Standardvariable“). <code>diff(f,x,7)</code> = 0, weil ein Polynom 2. Grades nach der 3. Ableitung null ist.</details>
+  <p class="row"><button class="btn mark" data-s="s5">✓ verstanden</button></p>
+</section>
+
+<section id="s6" data-t="6 Plotten">
+  <div class="kick">Folien 71–75</div><h2>6 · plot und fplot</h2>
+<pre><code>x = linspace(-3, 3);      <span class="c">% Wertetabelle: x-Werte</span>
+y = x.^2;                 <span class="c">% elementweise!</span>
+plot(x, y)                <span class="c">% numerisch: verbindet Punkte</span>
+plot(x, y, 'r--')         <span class="c">% rot gestrichelt;  'o' = nur Punkte</span>
+grid on; xlabel('x'); ylabel('y'); title('Parabel'); legend('x^2')
+hold on                   <span class="c">% weitere Kurve ins selbe Fenster</span>
+figure(2)                 <span class="c">% neues Fenster</span>
+
+syms x
+f(x) = x^2;
+fplot(f)                  <span class="c">% symbolisch, Standard [-5, 5]</span>
+fplot(f, [-3 3])</code></pre>
+  <div class="why"><strong>Was steckt dahinter? plot ist Malen nach Zahlen</strong>
+    <code>plot</code> setzt Punkte aus deiner Wertetabelle und verbindet sie mit geraden Strichen. Wenige Punkte geben eine eckige Kurve, mit <code>linspace</code> (100 Punkte) wird sie glatt. <code>fplot</code> wählt die Punkte selbst.
+    <canvas id="cv6" width="640" height="260"></canvas>
+    <div class="row"><label>Anzahl Punkte: <input type="range" id="n6" min="2" max="100" value="7"></label><span class="live" id="o6"></span></div>
+  </div>
+  <h3>Übung (Folie 75)</h3>
+  <p>1) f(x)=x² einmal für x ∈ ℤ und einmal für x ∈ ℝ in ein Koordinatensystem zeichnen. 2) f(x)=x³+x²−2x+3 und f(x)=5e^(2x)−3 in getrennte Fenster.</p>
+  <details><summary>Lösung</summary><pre><code>x = -5:5;  plot(x, x.^2, 'o'); hold on     <span class="c">% Z: einzelne Punkte</span>
+syms t;    fplot(t^2, [-5 5]); hold off    <span class="c">% R: durchgezogen</span>
+figure(1); fplot(t^3 + t^2 - 2*t + 3)
+figure(2); fplot(5*exp(2*t) - 3)</code></pre></details>
+  <p class="row"><button class="btn mark" data-s="s6">✓ verstanden</button></p>
+</section>
+
+<section id="s7" data-t="7 Praktikum 6 (Testat-Probe)">
+  <div class="kick">Wiederholungsblatt Dezember 2026</div><h2>7 · Praktikum 6: die Testat-Probe</h2>
+  <p>Löse das Blatt erst selbst, am besten in MATLAB (oder MATLAB Online, Octave). Gegeben ist</p>
+  <p style="text-align:center;font:600 18px 'JetBrains Mono'">f(x) = (5x³ − 2x² + 3x − 4) / (2x⁴ − 3x³ + 4x² + 4x − 12)</p>
+  <div id="p6"></div>
+  <p class="row"><button class="btn mark" data-s="s7">✓ alles selbst gelöst</button></p>
+</section>
+
+
+<section id="s7b" data-t="7b Testat-Training">
+  <div class="kick">Neue Aufgaben im Testat-Stil</div><h2>7b · Testat-Training: zweite Probe</h2>
+  <p>Im Testat kommen sehr wahrscheinlich dieselben <b>Aufgabentypen</b> wie auf dem Wiederholungsblatt, nur mit anderen Zahlen. Darum hier zuerst die Liste, was du können musst, und dann ein zweites Blatt zum Üben. Genaue Testat-Aufgaben und der Termin sind in Moodle noch nicht angekündigt (Stand 14.12.).</p>
+  <h3>Kannst du das? (Haken setzen, wenn du es ohne Hilfe schaffst)</h3>
+  <div id="tchk"></div>
+  <div class="why"><strong>Warum so?</strong>Wer die Aufgabentypen kennt, erkennt im Testat sofort, welcher Befehl gemeint ist. Das neue Blatt prüft, ob du das Muster verstanden hast und nicht nur die Lösung vom ersten Blatt auswendig weißt.</div>
+  <h3>Probe 2: gegeben ist</h3>
+  <p style="text-align:center;font:600 18px 'JetBrains Mono'">f(x) = (2x³ − 5x + 1) / (x³ + 2x² − 5x − 6)</p>
+  <p class="tip">Erst selbst lösen (MATLAB Online geht im Browser), dann aufklappen. Plane etwa 45 Minuten ein.</p>
+  <div id="p6b"></div>
+  <p class="row"><button class="btn mark" data-s="s7b">✓ Probe 2 selbst gelöst</button></p>
+</section>
+
+<section id="s8" data-t="8 Quiz">
+  <div class="kick">Selbsttest</div><h2>8 · Quiz: Was gibt MATLAB aus?</h2>
+  <div class="row"><span class="score" id="qs"></span><button class="btn" id="qnew">Neu mischen</button></div>
+  <div id="quiz"></div>
+</section>
+
+<section id="s10" data-t="Onramp Kapitel 1–13">
+  <div class="kick">MATLAB Onramp · Kapitel für Kapitel</div><h2>Onramp: Übungsaufgaben mit Lösungen</h2>
+  <p>Hier folgt jedes Kapitel des Onramp in der Reihenfolge des Kurses. Pro Kapitel siehst du, was drankommt, und bekommst Übungsaufgaben in genau diesem Stil. Die Aufgaben sind selbst formuliert, nicht die Originaltexte von MathWorks, und alle in Octave nachgerechnet. Erst selbst lösen, dann aufklappen. Haken setzen mit „✓“.</p>
+  <div id="onr"></div>
+  <p class="row"><button class="btn mark" data-s="s10">✓ Onramp-Übungen durch</button></p>
+</section>
+
+<section id="s9" data-t="Spickzettel">
+  <div class="kick">Zum Ausdrucken</div><h2>Spickzettel</h2>
+  <table>
+    <tr><td><code>;</code> <code>ans</code> <code>clear</code> <code>clc</code> <code>who(s)</code></td><td>Ausgabe aus, letztes Ergebnis, Variablen löschen, Fenster leeren, Variablen zeigen</td></tr>
+    <tr><td><code>[1 2]</code> <code>[1;2]</code> <code>a:h:b</code> <code>linspace</code></td><td>Zeile, Spalte, Bereich, 100 Punkte</td></tr>
+    <tr><td><code>A(i,j)</code> <code>A(:,j)</code> <code>end</code> <code>=[]</code> <code>'</code></td><td>Element, Spalte, letztes, löschen, transponieren</td></tr>
+    <tr><td><code>* / ^</code> und <code>.* ./ .^</code></td><td>Matrix- gegen elementweise Rechnung</td></tr>
+    <tr><td><code>sum prod max min size numel length</code></td><td>Grundfunktionen, <code>sum(A(:))</code> = alle Elemente</td></tr>
+    <tr><td><code>dot cross norm det inv rank A\b</code></td><td>Vektor- und Matrixrechnung, LGS</td></tr>
+    <tr><td><code>input disp fprintf num2str</code></td><td>Ein- und Ausgabe</td></tr>
+    <tr><td><code>if/elseif/else switch for while break</code></td><td>immer mit <code>end</code> abschließen</td></tr>
+    <tr><td><code>function [o1,o2] = name(i1,i2)</code></td><td>Datei name.m, help-Block mit Autor:in, Datum, Ein-/Ausgabeargumenten</td></tr>
+    <tr><td><code>syms x</code>, <code>f(x)=…</code>, <code>g=…</code></td><td>symbolische Funktion bzw. Ausdruck (<code>subs</code>)</td></tr>
+    <tr><td><code>diff int limit solve simplify factor expand taylor dsolve</code></td><td>Analysis symbolisch, Gleichungen mit <code>==</code></td></tr>
+    <tr><td><code>double vpa sym2poly poly2sym</code></td><td>Umwandeln</td></tr>
+    <tr><td><code>plot(x,y)</code> <code>fplot(f,[a b])</code> <code>hold on</code> <code>figure(n)</code> <code>grid on</code></td><td>Plotten</td></tr>
+  </table>
+</section>
+</main>
+
+<script>
+const LS='matlabPrak';let st={};try{st=JSON.parse(localStorage.getItem(LS))||{}}catch(e){}st.done=st.done||{};
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}};
+const $=id=>document.getElementById(id);
+/* countdown */
+(()=>{const t=new Date(2026,11,17),n=new Date();n.setHours(0,0,0,0);const d=Math.round((t-n)/864e5);
+ if(d<0){$('dleft').textContent='✓';$('dtxt').textContent='Onramp-Frist (17.12.) ist vorbei'}else{$('dleft').textContent=d;$('dtxt').textContent=(d===1?'Tag':'Tage')+' bis zur Onramp-Frist (Do 17.12., deine Praktikumseinheit)'}})();
+/* 10 Onramp */
+const ONR=[
+['1 · Kursüberblick','Die Oberfläche: Command Window, Workspace, Current Folder, Editor. MATLAB prüft jede Aufgabe sofort, und mit „Submit“ geht es weiter.',[]],
+['2 · Befehle','Variablen zuweisen, Ausgabe mit ; unterdrücken, ans, Variablennamen, clear und clc, eingebaute Funktionen wie sqrt, Konstante pi.',[
+ ['Lege m = 3 an, ohne dass etwas ausgegeben wird.','m = 3;'],
+ ['Berechne y = m · 2 und erhöhe y danach um 1. Wie groß ist y?','y = m*2\ny = y + 1     % y = 7'],
+ ['Rechne 5^2 ohne Zuweisung. Wo steht das Ergebnis?','5^2           % ans = 25'],
+ ['Berechne die Wurzel aus 16 und speichere sie in r.','r = sqrt(16)  % 4'],
+ ['Lösche alle Variablen und leere das Command Window.','clear\nclc']]],
+['3 · Vektoren und Matrizen','Zeilen- und Spaltenvektoren, Matrizen, Doppelpunkt-Operator, linspace, Transponieren mit \', Funktionen wie rand, zeros, ones, size.',[
+ ['Erzeuge den Zeilenvektor x mit den Werten 7 und 9.','x = [7 9]     % oder [7, 9]'],
+ ['Erzeuge den Spaltenvektor v = (4, 5, 6).','v = [4; 5; 6]'],
+ ['Erzeuge die 2×3-Matrix A mit 1 2 3 in Zeile 1 und 4 5 6 in Zeile 2.','A = [1 2 3; 4 5 6]'],
+ ['Erzeuge w = 0, 0.25, 0.5, 0.75, 1 einmal mit : und einmal mit linspace.','w = 0:0.25:1\nw = linspace(0, 1, 5)'],
+ ['Mach aus 1:3 einen Spaltenvektor.','t = (1:3)\'       % Klammern nötig!'],
+ ['Erzeuge eine 2×3-Matrix mit Zufallszahlen und frag ihre Größe ab.','R = rand(2, 3);\nsize(R)       % 2 3'],
+ ['Erzeuge eine 3×3-Nullmatrix.','Z = zeros(3)']]],
+['4 · Indizieren und Ändern','Elemente über Zeile und Spalte ansprechen, end, ganze Zeilen und Spalten mit :, Werte überschreiben.',[
+ ['data = [3 8 1 9; 2 7 4 6; 5 0 3 1]. Hol das Element in Zeile 2, Spalte 3.','data(2,3)     % 4'],
+ ['Hol aus der letzten Zeile den 2. Wert.','data(end,2)   % 0'],
+ ['Hol die komplette 2. Spalte und die komplette 1. Zeile.','data(:,2)     % [8; 7; 0]\ndata(1,:)     % [3 8 1 9]'],
+ ['Hol aus den Zeilen 2–3 die Spalten 1 und 4.','data(2:3, [1 4])   % [2 6; 5 1]'],
+ ['Setz das erste Element auf 10 und die ganze 3. Zeile auf 0.','data(1,1) = 10;\ndata(3,:) = 0;']]],
+['5 · Rechnen mit Arrays','Skalar und Array verrechnen, elementweise .* ./ .^, Matrixmultiplikation *, Funktionen auf ganze Vektoren anwenden.',[
+ ['x = [1 2 3]. Addiere 10 zu jedem Element.','y = x + 10    % [11 12 13]'],
+ ['Quadriere jedes Element von x.','s = x.^2      % [1 4 9]   (x^2 gibt einen Fehler)'],
+ ['Teile x elementweise durch [2 2 2].','x./[2 2 2]    % [0.5 1 1.5]'],
+ ['Multipliziere [1 2; 3 4] mit dem Spaltenvektor [1; 1].','[1 2; 3 4]*[1; 1]   % [3; 7]'],
+ ['Wende sqrt auf [4 9 16] an.','sqrt([4 9 16])      % [2 3 4]']]],
+['6 · Funktionen aufrufen','Funktionen mit Eingaben aufrufen, mehrere Ausgaben mit [a, b] = …, z. B. max, size, numel, round.',[
+ ['v = [4 9 2 7]. Finde Maximum und Position in einem Aufruf.','[vMax, idx] = max(v)   % 9 und 2'],
+ ['Wie viele Elemente hat v?','numel(v)      % 4'],
+ ['Runde 3.6.','round(3.6)    % 4'],
+ ['Speichere Zeilen- und Spaltenzahl von A = [1 2; 3 4] in zwei Variablen.','[nz, ns] = size(A)    % 2 und 2']]],
+['7 · Hilfe nutzen','Dokumentation öffnen und lesen.',[
+ ['Wie findest du heraus, wie randi funktioniert?','doc randi      % ausführliche Doku\nhelp randi     % Kurztext im Command Window'],
+ ['Erzeuge mit randi eine 3×3-Matrix aus Zufalls-Ganzzahlen zwischen 1 und 10.','randi(10, 3)']]],
+['8 · Daten plotten','plot(x,y), Linienstile und Farben, hold on/off, Beschriftungen, Legende.',[
+ ['Plotte y = x.² für x von 0 bis 5 als rote gestrichelte Linie mit Kreisen.','x = 0:5;\nplot(x, x.^2, \'r--o\')'],
+ ['Zeichne zusätzlich y = 2x in dasselbe Diagramm.','hold on\nplot(x, 2*x)\nhold off'],
+ ['Beschrifte Achsen, Titel und Legende.','xlabel(\'x\'); ylabel(\'y\'); title(\'Vergleich\')\nlegend(\'x^2\', \'2x\')'],
+ ['Plotte nur die Werte von v = [3 1 4 1 5] gegen ihre Position.','plot(v)       % x-Achse = 1,2,3,…']]],
+['9 · Wiederholungsprojekt I','Alles bis hierhin kombiniert: Daten erzeugen, rechnen, indizieren, plotten.',[
+ ['Lege t = 0:0.1:2 an, berechne h = 20·t − 4.9·t.² (Wurfhöhe) und plotte h über t.','t = 0:0.1:2;\nh = 20*t - 4.9*t.^2;\nplot(t, h)'],
+ ['Finde die maximale Höhe und den Zeitpunkt dazu.','[hMax, k] = max(h);\ntMax = t(k)        % 2.0, weil t nur bis 2 geht'],
+ ['Wie hoch ist der Ball beim 5. Messwert?','h(5)          % t = 0.4: 7.216']]],
+['10 · Daten importieren','Dateien laden (load für .mat, readtable für Tabellen), Spalten einer Tabelle mit Punkt ansprechen.',[
+ ['Lade die Datei messung.mat in den Workspace.','load messung.mat     % oder load(\'messung.mat\')'],
+ ['Lies messung.csv als Tabelle T ein und hol die Spalte Temp.','T = readtable(\'messung.csv\');\ntemp = T.Temp'],
+ ['Plotte Temp über Zeit aus der Tabelle.','plot(T.Zeit, T.Temp)']]],
+['11 · Logische Arrays','Vergleiche erzeugen 0/1-Arrays, damit lässt sich filtern (logisches Indizieren), nnz zählt Treffer.',[
+ ['v = [3 8 1 9 6]. Welche Elemente sind größer als 5?','L = v > 5           % [0 1 0 1 1]'],
+ ['Hol nur die Werte größer als 5.','v(v > 5)            % [8 9 6]'],
+ ['Wie viele Werte sind größer als 5?','nnz(v > 5)          % 3'],
+ ['Setz alle Werte unter 2 auf 0.','v(v < 2) = 0        % [3 8 0 9 6]'],
+ ['Werte zwischen 2 und 8 (beide ausgeschlossen)?','v(v > 2 & v < 8)    % [3 6]']]],
+['12 · Programmieren','if/elseif/else und for-Schleifen, im Live Script oder Skript.',[
+ ['Gib „groß“ aus, wenn x > 5 ist, sonst „klein“.','if x > 5\n    disp(\'groß\')\nelse\n    disp(\'klein\')\nend'],
+ ['Summiere k² für k = 1 bis 4 mit einer Schleife.','s = 0;\nfor k = 1:4\n    s = s + k^2;\nend\ns              % 30'],
+ ['Dasselbe ohne Schleife.','sum((1:4).^2)        % 30']]],
+['13 · Abschlussprojekt','Ein kleines Gesamtprojekt: Daten laden, auswerten, filtern, mit if entscheiden, plotten.',[
+ ['Gegeben sind Messwerte w = [12 15 9 22 18 7]. Berechne den Mittelwert und speichere alle Werte über dem Mittelwert in hoch.','mw = mean(w);        % 13.83\nhoch = w(w > mw)     % [15 22 18]'],
+ ['Gib „Grenzwert überschritten“ aus, wenn irgendein Wert größer als 20 ist.','if any(w > 20)\n    disp(\'Grenzwert überschritten\')\nend'],
+ ['Plotte w als Punkte und den Mittelwert als waagerechte Linie.','plot(w, \'o\'); hold on\nplot([1 numel(w)], [mw mw], \'r-\'); hold off']]]];
+$('onr').innerHTML=ONR.map(c=>`<details><summary>${c[0]}</summary><p>${c[1]}</p>${c[2].map((t,i)=>`<div class="q"><div class="task">${i+1}. ${t[0].replace(/</g,'&lt;')}</div><details><summary>Lösung</summary><pre><code>${t[1].replace(/&/g,'&amp;').replace(/</g,'&lt;')}</code></pre></details></div>`).join('')}</details>`).join('');
+
+/* toc */
+function toc(){$('toc').innerHTML=[...document.querySelectorAll('section')].map(s=>`<a href="#${s.id}" class="${st.done[s.id]?'done':''}">${st.done[s.id]?'✓ ':''}${s.dataset.t}</a>`).join('')}
+document.querySelectorAll('.mark').forEach(b=>{const s=b.dataset.s;const upd=()=>{b.setAttribute('aria-pressed',!!st.done[s]);};upd();b.onclick=()=>{st.done[s]=!st.done[s];save();upd();toc()}});toc();
+/* 1 double vs sym */
+function dg(){const n=+$('dg').value;const v=(2/3).toPrecision(17);const shown=(2/3).toPrecision(n);
+ const back=parseFloat(shown)*3-2;
+ $('dgout').innerHTML=`double mit ${n} Ziffern: <b>${shown}</b><br>3·x − 2 = ${back===0?'0':back.toExponential(2)}  ${back===0?'(passt zufällig)':'← Rundungsrest!'}<br>sym(2/3): <b>2/3</b>, 3·x − 2 = <b>0</b> (exakt)`}
+$('dg').oninput=dg;dg();
+/* 2 matrix */
+const A=[[1,2],[3,4]],B=[[2,0],[1,3]];let mode='m';
+function mat(el,M,hi){el.innerHTML=M.flat().map((v,k)=>`<span class="${hi&&hi.includes(k)?'hi':''}" data-k="${k}">${v}</span>`).join('')}
+function calc(){return mode==='m'?[[0,1].map(j=>A[0][0]*B[0][j]+A[0][1]*B[1][j]),[0,1].map(j=>A[1][0]*B[0][j]+A[1][1]*B[1][j])]:A.map((r,i)=>r.map((v,j)=>v*B[i][j]))}
+function drawM(sel){const C=calc();let ha=[],hb=[],hc=[],txt='Klick ein Feld im Ergebnis an.';
+ if(sel!=null){const i=Math.floor(sel/2),j=sel%2;hc=[sel];
+  if(mode==='m'){ha=[i*2,i*2+1];hb=[j,2+j];txt=`Zeile ${i+1} von A mal Spalte ${j+1} von B: ${A[i][0]}·${B[0][j]} + ${A[i][1]}·${B[1][j]} = ${C[i][j]}`}
+  else{ha=[sel];hb=[sel];txt=`Nur die Partner an Position (${i+1},${j+1}): ${A[i][j]}·${B[i][j]} = ${C[i][j]}`}}
+ mat($('mA'),A,ha);mat($('mB'),B,hb);mat($('mC'),C,hc);$('mcalc').textContent=txt;
+ $('mC').querySelectorAll('span').forEach(s=>s.onclick=()=>drawM(+s.dataset.k))}
+$('opm').onclick=()=>{mode='m';$('opm').setAttribute('aria-pressed',true);$('ope').setAttribute('aria-pressed',false);$('opsym').textContent='*';drawM()};
+$('ope').onclick=()=>{mode='e';$('ope').setAttribute('aria-pressed',true);$('opm').setAttribute('aria-pressed',false);$('opsym').textContent='.*';drawM()};drawM();
+/* 3 workspace */
+const v=(n,c='')=>`<span class="var ${c}">${n}</span>`;
+function wsR(){$('wsW').innerHTML=v('a = 2')+v('b = 3');$('wsF').innerHTML='';$('wsT').textContent='Auf deinem Schreibtisch liegen a und b.'}
+$('wsr').onclick=wsR;wsR();
+$('wss').onclick=()=>{wsR();setTimeout(()=>{$('wsW').innerHTML+=v('c = 5');$('wsT').textContent='Das Skript hat a und b vom Schreibtisch genommen, und c bleibt danach liegen.'},250)};
+$('wsf').onclick=()=>{wsR();$('wsF').innerHTML=v('x = 2','loc')+v('y = 3','loc');$('wsT').textContent='Die Werte von a und b werden als x und y ins Büro gereicht (call by value) …';
+ setTimeout(()=>{$('wsF').innerHTML+=v('erg = 5','loc')},700);
+ setTimeout(()=>{$('wsF').querySelectorAll('.var').forEach(e=>e.classList.add('gone'));$('wsW').innerHTML+=v('s = 5');$('wsT').textContent='… nur das Ergebnis kommt als s zurück. x, y und erg werden gelöscht, a und b bleiben unverändert.'},1500)};
+/* 4 loop */
+let lk=0,ls=0;function lp(){$('lpO').innerHTML=lk===0?'s = 0, noch kein Durchlauf':`Durchlauf ${lk}: k = ${lk}, s = s + k = ${ls-lk} + ${lk} = <b>${ls}</b>${lk===10?'<br>Fertig! sum(1:10) = 55, das geht auch ohne Schleife.':''}`}
+$('lpS').onclick=()=>{if(lk<10){lk++;ls+=lk}lp()};$('lpR').onclick=()=>{lk=0;ls=0;lp()};lp();
+/* canvas helpers */
+const css=getComputedStyle(document.documentElement);
+function axes(ctx,W,H,X0,X1,Y0,Y1){const tx=x=>(x-X0)/(X1-X0)*W,ty=y=>H-(y-Y0)/(Y1-Y0)*H;ctx.clearRect(0,0,W,H);
+ const dark=matchMedia('(prefers-color-scheme: dark)').matches;ctx.strokeStyle=dark?'#3a4c44':'#c9d0c6';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,ty(0));ctx.lineTo(W,ty(0));ctx.moveTo(tx(0),0);ctx.lineTo(tx(0),H);ctx.stroke();return[tx,ty,dark]}
+/* 5 tangent */
+const f5=x=>x**3+3*x**2-3*x-1,d5=x=>3*x*x+6*x-3;
+function draw5(){const c=$('cv5'),ctx=c.getContext('2d');const[tx,ty,dark]=axes(ctx,640,300,-4.2,1.8,-6,12);
+ ctx.strokeStyle='#3b74e0';ctx.lineWidth=2.5;ctx.beginPath();for(let i=0;i<=300;i++){const x=-4.2+6*i/300;i?ctx.lineTo(tx(x),ty(f5(x))):ctx.moveTo(tx(x),ty(f5(x)))}ctx.stroke();
+ const x0=+$('x5').value,y0=f5(x0),m=d5(x0);ctx.strokeStyle='#e07a2e';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(tx(x0-1.5),ty(y0-1.5*m));ctx.lineTo(tx(x0+1.5),ty(y0+1.5*m));ctx.stroke();
+ ctx.fillStyle='#e07a2e';ctx.beginPath();ctx.arc(tx(x0),ty(y0),6,0,7);ctx.fill();
+ const flat=Math.abs(m)<0.25;$('o5').innerHTML=`f(${x0.toFixed(2)}) = ${y0.toFixed(2)}, diff(f) = ${m.toFixed(2)}${flat?' ← waagerecht: Extremstelle!':''}`}
+$('x5').oninput=draw5;draw5();
+/* 6 polygon */
+function draw6(){const c=$('cv6'),ctx=c.getContext('2d');const[tx,ty,dark]=axes(ctx,640,260,-3.3,3.3,-0.6,9.6);const n=+$('n6').value;
+ ctx.strokeStyle=dark?'#5d7068':'#b8c2b6';ctx.setLineDash([5,5]);ctx.beginPath();for(let i=0;i<=200;i++){const x=-3+6*i/200;i?ctx.lineTo(tx(x),ty(x*x)):ctx.moveTo(tx(x),ty(x*x))}ctx.stroke();ctx.setLineDash([]);
+ ctx.strokeStyle='#3b74e0';ctx.lineWidth=2.5;ctx.beginPath();const pts=[];for(let i=0;i<n;i++){const x=-3+6*i/(n-1);pts.push(x);i?ctx.lineTo(tx(x),ty(x*x)):ctx.moveTo(tx(x),ty(x*x))}ctx.stroke();
+ if(n<=25){ctx.fillStyle='#e07a2e';pts.forEach(x=>{ctx.beginPath();ctx.arc(tx(x),ty(x*x),4,0,7);ctx.fill()})}
+ $('o6').textContent=`x = linspace(-3,3,${n}); plot(x, x.^2)`+(n===100?'  ← Standard von linspace':'')}
+$('n6').oninput=draw6;draw6();
+/* 7 Praktikum 6 */
+const P6=[
+['a','Was ist der Unterschied zwischen x1=2/3 und x2=sym(2/3)? Gib die Erklärung als Text im Command Window aus.',
+`x1 = 2/3          % 0.6667  double, gerundete Gleitkommazahl
+x2 = sym(2/3)     % 2/3     symbolisch, exakter Bruch
+disp('x1 ist eine gerundete double-Zahl, x2 ist ein exakter symbolischer Bruch.')`,'Erkennbar daran, dass x2 nicht eingerückt ausgegeben wird und im Workspace ein Quader-Symbol trägt.'],
+['b','Definiere f als ba) symbolische Funktion f und bb) symbolischen Ausdruck g.',
+`syms x
+f(x) = (5*x^3 - 2*x^2 + 3*x - 4)/(2*x^4 - 3*x^3 + 4*x^2 + 4*x - 12)   % ba)
+g    = (5*x^3 - 2*x^2 + 3*x - 4)/(2*x^4 - 3*x^3 + 4*x^2 + 4*x - 12)   % bb)`,'f(2) funktioniert direkt, bei g brauchst du subs(g,x,2).'],
+['c','Leite die symbolische Funktion f ab.',
+`df = diff(f)
+simplify(df)`,'Vereinfacht: −2(5x⁶ − 4x⁵ + 2x⁴ − 45x³ + 118x² − 40x + 10) / (2x⁴ − 3x³ + 4x² + 4x − 12)²'],
+['d','Bilde für g den Grenzwert für x → ∞.',
+`limit(g, x, inf)     % 0`,'Zählergrad 3 ist kleiner als Nennergrad 4, also geht der Bruch gegen 0.'],
+['e','Bestimme die Nullstellen von f, wenn nötig als Dezimalzahl.',
+`ns = solve(f == 0, x)    % lange Wurzelausdrücke
+double(ns)               % oder vpa(ns, 6)`,'x ≈ 0,8329 ist die einzige reelle Nullstelle, dazu −0,2164 ± 0,9559i. Der Zähler ist streng monoton (Ableitung 15x² − 4x + 3 > 0), deshalb gibt es nur eine reelle.'],
+['f','Löse x/4 + 1/2 = 12.',
+`syms x
+solve(x/4 + 1/2 == 12, x)   % 46`,'Für Gleichungen immer == verwenden, = ist eine Zuweisung.'],
+['g','Skript: alle Elemente einer vom User eingegebenen Matrix addieren.',
+`% summeMatrix  addiert alle Elemente einer eingegebenen Matrix
+% Autor:in: Emre   Datum: 12.12.2026
+A = input('Matrix eingeben, z.B. [1 2; 3 4]: ');
+s = sum(A(:));            % oder sum(sum(A))
+fprintf('Die Summe aller Elemente ist %g.\\n', s);`,'sum(A) allein summiert nur spaltenweise. A(:) legt alle Elemente in eine lange Spalte.'],
+['h','function: Fläche eines Parallelogramms. Eingabe sind die zwei aufspannenden Vektoren, Ausgabe ist die Maßzahl der Fläche.',
+`function F = parallelogramm(a, b)
+% PARALLELOGRAMM berechnet die Flaeche eines Parallelogramms
+% Autor:in: Emre   Datum: 12.12.2026
+% Eingabeargumente: a, b - aufspannende Vektoren (2D oder 3D)
+% Ausgabeargumente: F - Masszahl der Flaeche
+
+if numel(a) == 2              % 2D-Vektoren um 0 ergaenzen
+    a = [a(:); 0];
+    b = [b(:); 0];
+end
+F = norm(cross(a, b));        % Flaeche = |a x b|
+end`,'Datei als parallelogramm.m speichern, Name = Funktionsname. Alle Zeilen mit ; abschließen.'],
+['i','Aufrufendes Skript zu h): im Command Window nur noch das Skript starten, die Fläche wird mit einem Befehl als Text ausgegeben.',
+`% flaecheBerechnen  ruft parallelogramm auf
+% Autor:in: Emre   Datum: 12.12.2026
+a = [3 0 0];
+b = [1 2 0];
+F = parallelogramm(a, b);
+fprintf('Die Flaeche des Parallelogramms betraegt %g FE.\\n', F);   % 6 FE`,'Im Command Window dann nur noch flaecheBerechnen eintippen. Beide Dateien müssen im Current Folder liegen.'],
+['j','Plotte f auf zwei unterschiedliche Weisen.',
+`% Weg 1: plot mit Wertetabelle (elementweise!)
+x = linspace(-3, 3, 1000);
+y = (5*x.^3 - 2*x.^2 + 3*x - 4)./(2*x.^4 - 3*x.^3 + 4*x.^2 + 4*x - 12);
+figure(1); plot(x, y); grid on; ylim([-10 10])
+
+% Weg 2: fplot symbolisch
+syms x
+f(x) = (5*x^3 - 2*x^2 + 3*x - 4)/(2*x^4 - 3*x^3 + 4*x^2 + 4*x - 12);
+figure(2); fplot(f, [-3 3]); grid on`,'Polstellen bei x ≈ −1,250 und x ≈ 1,353 (Nenner = 0), deshalb ylim setzen.']];
+$('p6').innerHTML=P6.map(p=>`<div class="q"><div class="task">${p[0]}) ${p[1]}</div><details><summary>Lösung anzeigen</summary><pre><code>${p[2].replace(/&/g,'&amp;').replace(/</g,'&lt;')}</code></pre><div>${p[3]}</div></details></div>`).join('');
+
+/* 7b Testat-Training (14.12.) */
+const TCHK=[
+['double und sym unterscheiden und erklären','x = 2/3 rundet, sym(2/3) bleibt exakt; Text mit disp(\'…\')'],
+['symbolische Funktion f(x) = … und symbolischen Ausdruck g = … anlegen','vorher syms x'],
+['ableiten','diff(f), danach simplify(…)'],
+['Grenzwert bilden, auch einseitig','limit(g, x, inf), limit(g, x, 2, \'right\')'],
+['Gleichung und Nullstellen lösen, als Dezimalzahl zeigen','solve(f == 0, x), dann double(…) oder vpa(…, 6)'],
+['Skript mit Benutzereingabe schreiben','input(\'…\'), Ausgabe mit fprintf'],
+['function-Datei schreiben (Kopf, Name = Dateiname)','function erg = name(a, b) … end'],
+['aufrufendes Skript schreiben','Werte setzen, function aufrufen, Ergebnis mit einem fprintf ausgeben'],
+['auf zwei Arten plotten','plot mit linspace und .* ./ .^ sowie fplot(f, [a b])']];
+st.tc=st.tc||{};
+$('tchk').innerHTML=TCHK.map((t,i)=>`<label style="display:flex;gap:10px;align-items:flex-start;margin:6px 0"><input type="checkbox" data-i="${i}" ${st.tc[i]?'checked':''} style="width:20px;height:20px;margin-top:3px;flex:none"><span><b>${t[0]}</b><br><span style="color:var(--mute)"><code>${t[1].replace(/</g,'&lt;')}</code></span></span></label>`).join('');
+$('tchk').querySelectorAll('input').forEach(c=>c.onchange=()=>{st.tc[c.dataset.i]=c.checked;save()});
+const P6B=[
+['a','Was ist der Unterschied zwischen x1 = 0.1 + 0.2 und x2 = sym(0.1) + sym(0.2)? Gib die Erklärung als Text im Command Window aus.',
+`x1 = 0.1 + 0.2              % 0.3000 (intern 0.30000000000000004)
+x2 = sym(0.1) + sym(0.2)    % 3/10 exakt
+x1 - 0.3                    % 5.5511e-17  Rundungsrest
+x2 - sym(3)/10              % 0
+disp('x1 ist double und hat einen Rundungsfehler, x2 ist symbolisch und exakt 3/10.')`,'Dasselbe Prinzip wie 2/3 gegen sym(2/3): double speichert nur etwa 16 Stellen, sym rechnet mit exakten Brüchen.'],
+['b','Definiere f als ba) symbolische Funktion f und bb) symbolischen Ausdruck g.',
+`syms x
+f(x) = (2*x^3 - 5*x + 1)/(x^3 + 2*x^2 - 5*x - 6)   % ba)
+g    = (2*x^3 - 5*x + 1)/(x^3 + 2*x^2 - 5*x - 6)   % bb)`,'Test: f(0) gibt −1/6 direkt. Bei g geht das nur mit subs(g, x, 0).'],
+['c','Leite f ab und vereinfache das Ergebnis.',
+`df = diff(f)
+simplify(df)`,'Ergebnis (MATLAB kann es anders sortiert schreiben): (4x⁴ − 10x³ − 29x² − 4x + 35) / ((x − 2)²·(x + 1)²·(x + 3)²)'],
+['d','Bilde für g den Grenzwert für x → ∞ und für x → 2 von rechts und von links.',
+`limit(g, x, inf)            % 2
+limit(g, x, 2)              % NaN  (links und rechts verschieden)
+limit(g, x, 2, 'right')     % Inf
+limit(g, x, 2, 'left')      % -Inf`,'Gegen ∞: Zählergrad = Nennergrad = 3, also Quotient der Leitkoeffizienten 2/1 = 2. Bei x = 2 wird der Nenner 0, der Zähler ist 7, deshalb Polstelle mit Vorzeichenwechsel.'],
+['e','Bestimme die Nullstellen und die Polstellen von f, wenn nötig als Dezimalzahl.',
+`ns = solve(f == 0, x);      % lange Wurzel- oder root(...)-Ausdrücke
+vpa(ns, 6)                  % -1.67298, 0.203364, 1.46962
+ps = solve(x^3 + 2*x^2 - 5*x - 6 == 0, x)   % -3, -1, 2`,'Drei reelle Nullstellen. Wenn double(ns) winzige Imaginärteile wie 0.0000i zeigt, sind das nur Rundungsreste: real(double(ns)). Polstellen: Nenner = (x − 2)(x + 1)(x + 3), der Zähler ist dort nicht 0.'],
+['f','Löse 2x/3 − 1/4 = 5.',
+`syms x
+s = solve(2*x/3 - 1/4 == 5, x)   % 63/8
+double(s)                        % 7.8750`,'Nachrechnen: 2·7,875/3 = 5,25 und 5,25 − 0,25 = 5.'],
+['g','Skript: Der User gibt einen Vektor ein. Gib Mittelwert und größtes Element mit Position aus.',
+`% vektorAuswerten  Mittelwert und Maximum eines eingegebenen Vektors
+% Autor:in: Emre   Datum: 14.12.2026
+v = input('Vektor eingeben, z.B. [3 8 1]: ');
+m = mean(v);
+[vMax, k] = max(v);
+fprintf('Mittelwert: %g\\n', m);
+fprintf('Groesstes Element: %g an Position %d\\n', vMax, k);`,'Test mit [3 8 1]: Mittelwert 4, größtes Element 8 an Position 2.'],
+['h','function: Volumen eines Spats. Eingabe sind die drei aufspannenden Vektoren, Ausgabe ist die Maßzahl des Volumens.',
+`function V = spatvolumen(a, b, c)
+% SPATVOLUMEN berechnet das Volumen eines Spats
+% Autor:in: Emre   Datum: 14.12.2026
+% Eingabeargumente: a, b, c - aufspannende Vektoren (3D)
+% Ausgabeargumente: V - Masszahl des Volumens
+V = abs(dot(a, cross(b, c)));     % Spatprodukt, Betrag
+end`,'Datei als spatvolumen.m speichern. Das Spatprodukt kann negativ sein, deshalb abs.'],
+['i','Aufrufendes Skript zu h): im Command Window nur noch das Skript starten, das Volumen wird mit einem Befehl als Text ausgegeben.',
+`% volumenBerechnen  ruft spatvolumen auf
+% Autor:in: Emre   Datum: 14.12.2026
+a = [1 0 0];
+b = [1 2 0];
+c = [0 1 3];
+V = spatvolumen(a, b, c);
+fprintf('Das Volumen des Spats betraegt %g VE.\\n', V);   % 6 VE`,'Kontrolle: b × c = (6, −3, 1), mal a = 6.'],
+['j','Plotte f auf zwei unterschiedliche Weisen.',
+`% Weg 1: plot mit Wertetabelle (elementweise!)
+xs = linspace(-5, 5, 2000);
+y = (2*xs.^3 - 5*xs + 1)./(xs.^3 + 2*xs.^2 - 5*xs - 6);
+figure(1); plot(xs, y); grid on; ylim([-10 10])
+
+% Weg 2: fplot symbolisch
+syms x
+f(x) = (2*x^3 - 5*x + 1)/(x^3 + 2*x^2 - 5*x - 6);
+figure(2); fplot(f, [-5 5]); grid on; ylim([-10 10])`,'Drei Polstellen bei −3, −1 und 2, deshalb ylim setzen. Für große |x| nähert sich der Graph der Geraden y = 2.']];
+$('p6b').innerHTML=P6B.map(p=>`<div class="q"><div class="task">${p[0]}) ${p[1]}</div><details><summary>Lösung anzeigen</summary><pre><code>${p[2].replace(/&/g,'&amp;').replace(/</g,'&lt;')}</code></pre><div>${p[3]}</div></details></div>`).join('');
+/* 8 quiz */
+const Q=[
+['v = 1:3:10','[1 4 7 10]',['[1 2 3 … 10]','[1 3 10]','[1 4 7]']],
+['A = [1 2; 3 4]; A(2,1)','3',['2','4','1']],
+['x = [1 2 3]; x.^2','[1 4 9]',['Fehler','14','[2 4 6]']],
+['x = [1 2 3]; x^2','Fehler (Dimensionen passen nicht)',['[1 4 9]','14','[1 2 3; 2 4 6]']],
+['[1 2]*[3; 4]','11',['[3 8]','[3 4; 6 8]','Fehler']],
+['[1 2].*[3 4]','[3 8]',['11','Fehler','[4 6]']],
+['v = [4 9 2]; [m, i] = max(v)','m = 9, i = 2',['m = 9, i = 3','m = 2, i = 3','m = 9']],
+['A = [1 2; 3 4]; sum(A)','[4 6]',['10','[3 7]','[1 2 3 4]']],
+['A = [1 2; 3 4]; sum(A(:))','10',['[4 6]','[3 7]','24']],
+['v = [5 6 7]; v(end)','7',['3','5','Fehler']],
+['size([1 2 3; 4 5 6])','[2 3]',['[3 2]','6','3']],
+['norm([3 4])','5',['7','25','12']],
+['syms x; diff(x^3)','3*x^2',['x^4/4','3*x','x^2']],
+['syms x; solve(x^2 - 4 == 0)','-2 und 2',['4','2','x = ±4']],
+['syms x; limit(sin(x)/x, x, 0)','1',['0','Inf','NaN']],
+['syms x; int(2*x)','x^2',['2','x^2 + C wird mit C ausgegeben','2*x^2']],
+['syms x; f(x) = x^2; f(3)','9',['Fehler, man braucht subs','6','x^2']],
+['Was macht ; am Zeilenende?','unterdrückt die Ausgabe',['beendet das Programm','startet eine neue Matrixzeile, sonst nichts','kommentiert die Zeile aus']],
+['Womit beginnt in MATLAB ein Kommentar?','%',['//','#','--']],
+['Eine function heißt parallelogramm. Wie muss die Datei heißen?','parallelogramm.m',['egal, Hauptsache .m','Parallelogramm.txt','main.m']],
+['Variablen, die in einer function berechnet werden, …','sind lokal und danach weg',['landen im Workspace','überschreiben gleichnamige Variablen im Workspace','sind global']],
+['A = [1 2; 2 4]; det(A)','0',['8','-4','Fehler']],
+['Wie löst du Ax = b am besten?','x = A\\b',['x = b/A','x = A*b','x = solve(A,b)']],
+['x = 0; while x < 3, x = x + 1; end; x','3',['2','4','Endlosschleife']]];
+let order=[],ans={};
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function newQuiz(){order=shuffle(Q.map((_,i)=>i)).slice(0,12);ans={};renderQ()}
+function renderQ(){const n=order.filter((_,i)=>i in ans).length,ok=order.filter((_,i)=>ans[i]===true).length;
+ $('qs').textContent=`${ok} von ${n} richtig · ${order.length} Fragen`+(st.best!=null?` · Bestwert ${st.best}/12`:'');
+ $('quiz').innerHTML=order.map((qi,k)=>{const q=Q[qi];const opts=q.opt||(q.opt=shuffle([q[1],...q[2]]));
+  return `<div class="q"><div><b>${k+1}.</b> <code>${q[0].replace(/</g,'&lt;')}</code></div><div class="opts">${opts.map(o=>{let c='';if(k in ans){if(o===q[1])c='right';else if(ans[k+'_c']===o)c='wrong'}return `<button data-k="${k}" data-o="${o.replace(/"/g,'&quot;')}" class="${c}" ${k in ans?'disabled':''}>${o.replace(/</g,'&lt;')}</button>`}).join('')}</div>${k in ans?`<div class="fb">${ans[k]?'✓ richtig':'✗ richtig wäre: '+q[1]}</div>`:''}</div>`}).join('');
+ $('quiz').querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=+b.dataset.k,q=Q[order[k]];ans[k]=b.dataset.o===q[1];ans[k+'_c']=b.dataset.o;
+  const n2=order.filter((_,i)=>i in ans).length;if(n2===order.length){const s=order.filter((_,i)=>ans[i]).length;if(st.best==null||s>st.best){st.best=s;save()}}renderQ()})}
+$('qnew').onclick=()=>{Q.forEach(q=>delete q.opt);newQuiz()};newQuiz();
+</script>
+</body>
+</html>

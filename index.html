@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#18181b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Uni">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<script>window.UNI_HANDY=1</script>
+<style>
+/* Handy-App: was Claude braucht, ausblenden */
+a[href="#tutor"],#v-tutor,#ekcard,#nbcard,#install{display:none!important}
+@media (display-mode:standalone){.appbar{padding-top:env(safe-area-inset-top)}}
+</style>
+<title>Emres Uni-App</title>
+<meta name="claude:search" content="Persönliche Studien-App für das erste Semester: Countdown zur nächsten Klausur, Tagesauftrag aus dem Lernplan zum Abhaken, Lern-Timer mit Kalender der Lernminuten, Prüfungsübersicht, Lernstand pro Fach mit Links zu Lernseiten und Moodle, Karteikarten mit Spaced Repetition (FSRS) für alle Fächer, ein KI-Tutor, der aus den Vorlesungsnotizen und Lernseiten erklärt, abfragt und Lösungen prüft, sowie Notizen. Schlichtes Design mit Hell/Dunkel und einer Countdown-Karte mit Zeitleiste des Semesters. Auch Lernplaner, Study-Dashboard oder Klausur-Countdown.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ruhig, ermutigend, wie ein guter Lernpartner; klare Zahlen, kurze Sätze.
+   IDEA: die Tafel im Hörsaal: oben steht in Kreide, wie viele Tage noch bleiben und wo du im Semester stehst.
+   PICTURE: Semester-Zeitleiste 15.12.–18.02. mit Phasen, Klausur-Pins in Fachfarben und "Heute"-Marke, daneben die große Tageszahl.
+   COLOUR and TYPE: Tafelgrün als Feld, Kreideweiß, Kreidegelb als Akzent; fünf Fachfarben. Lexend + Source Sans 3.
+   LAYOUT: Tafel-Band oben, darunter Ansichten Heute / Prüfungen / Fächer / Notizen; unten Tab-Leiste auf dem Handy. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f7f3,#0e1613);--card:light-dark(#ffffff,#16211d);--ink:light-dark(#17211d,#e9efe9);--mute:light-dark(#5c6b64,#9fb0a7);
+--line:light-dark(#e3e6df,#26352f);--board:#1d4434;--board2:#173729;--chalk:#f3f1e7;--yel:#f5c84c;
+--m:#3b74e0;--pm:#e07a2e;--inf:#8a5ad8;--wr:#cf3553;--mk:#14a08a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{font-family:Lexend,system-ui,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h2{font-size:24px;margin-bottom:14px}h3{font-size:18px}
+a{color:inherit}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+/* Tafel */
+.board{background:radial-gradient(120% 90% at 20% 0%,#245641 0%,var(--board) 45%,var(--board2) 100%);color:var(--chalk);padding:18px 0 26px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top h1{font-size:18px;font-weight:700;letter-spacing:.2px;flex:1}
+.top .sync{font-size:13px;opacity:.8}
+.tabs{display:flex;gap:6px}
+.tabs a{text-decoration:none;padding:8px 14px;border-radius:999px;font-weight:600;font-size:15px;color:var(--chalk);opacity:.8}
+.tabs a[aria-current=page]{background:rgba(255,255,255,.14);opacity:1}
+.hero{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:28px;align-items:center;margin-top:18px}
+.big{font-family:Lexend;font-weight:700;font-size:clamp(64px,12vw,120px);line-height:.9;color:var(--yel)}
+.big small{font-size:22px;color:var(--chalk);font-weight:500;margin-left:6px}
+.next{font-size:17px;margin-top:8px}.next b{font-weight:700}
+.next .sub{opacity:.8;font-size:15px}
+.tl{position:relative;height:150px}
+.tl svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.phase{font-size:14px;opacity:.85;margin-top:6px}
+@media(max-width:760px){.hero{grid-template-columns:1fr;gap:10px}.tabs{display:none}.tl{height:130px}}
+/* Navigation unten */
+.bnav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:none;grid-template-columns:repeat(7,1fr);z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+.bnav a{text-decoration:none;text-align:center;padding:10px 2px 12px;font-size:12px;font-weight:600;color:var(--mute);min-height:56px}
+.bnav a svg{display:block;margin:0 auto 2px;width:22px;height:22px}
+.bnav a[aria-current=page]{color:var(--ink)}
+.bnav a[aria-current=page] svg{color:var(--board)}
+@media(max-width:760px){.bnav{display:grid}}
+@media(min-width:761px){body{padding-bottom:30px}}
+main{padding-top:26px}
+.view{display:none}.view.on{display:block}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.card+.card{margin-top:20px}
+.muted{color:var(--mute)}.small{font-size:14px}
+/* Tagesauftrag */
+.task{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+.task:first-of-type{border-top:0}
+.chk{appearance:none;flex:none;width:26px;height:26px;border:2px solid var(--mute);border-radius:8px;margin:1px 0 0;display:grid;place-items:center;cursor:pointer;background:transparent}
+.chk:checked{background:var(--board);border-color:var(--board)}
+.chk:checked::after{content:"";width:7px;height:13px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.task.done .tt{text-decoration:line-through;color:var(--mute)}
+.tt{font-weight:600;display:block}.tl2{font-size:14px;color:var(--mute);display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px}
+.tl2 a{color:var(--m);font-weight:600}
+.pill{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;color:#fff;white-space:nowrap}
+.daynav{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.daynav h2{margin:0;flex:1;font-size:clamp(18px,4.6vw,22px)}
+.ib{border:1px solid var(--line);background:var(--card);border-radius:12px;min-width:44px;height:44px;font-size:18px}
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--board);border-radius:99px;transition:width .4s}
+/* Timer */
+.timer{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:center}
+.ring{position:relative;width:150px;height:150px}
+.ring svg{width:150px;height:150px;transform:rotate(-90deg)}
+.ring .c{position:absolute;inset:0;display:grid;place-items:center;text-align:center;line-height:1.1}
+.ring .c b{font-family:Lexend;font-size:26px}
+.btn{border:0;border-radius:12px;padding:0 18px;min-height:44px;font-weight:700;background:var(--board);color:#fff}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+select,input[type=text],textarea{border:1px solid var(--line);background:var(--bg);border-radius:12px;min-height:44px;padding:8px 12px}
+.clock{font-family:Lexend;font-size:34px;font-variant-numeric:tabular-nums}
+@media(max-width:420px){.timer{grid-template-columns:1fr;justify-items:center;text-align:center}.timer .row{justify-content:center}}
+/* Kalender */
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal span{aspect-ratio:1;border-radius:6px;background:var(--line);font-size:11px;display:grid;place-items:center;color:var(--mute)}
+.cal span.ex{outline:2px solid var(--ink);outline-offset:-2px}
+.cal span.today{outline:2px solid var(--yel);outline-offset:-2px}
+.cal .h{background:none;aspect-ratio:auto;font-weight:700}
+.legend{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mute);margin-top:8px;flex-wrap:wrap}
+.legend i{width:14px;height:14px;border-radius:4px;display:inline-block}
+/* Prüfungen */
+.exam{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:18px;align-items:center;padding:18px 0;border-top:1px solid var(--line)}
+.exam:first-child{border-top:0}
+.exam .d{font-family:Lexend;font-weight:700;font-size:28px;line-height:1}
+.exam .d small{display:block;font-size:14px;font-weight:500;color:var(--mute);margin-top:4px}
+.exam .left{text-align:right;font-family:Lexend;font-weight:700;font-size:26px;white-space:nowrap}
+.exam .left small{display:block;font-size:13px;color:var(--mute);font-weight:500}
+.exam.past{opacity:.5}
+@media(max-width:600px){.exam{grid-template-columns:76px minmax(0,1fr)}.exam .left{grid-column:2;text-align:left;font-size:18px}.exam .left small{display:inline;margin-left:6px}.exam .d{font-size:22px}}
+/* Fächer */
+.subs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:20px}
+.sub{border-top:6px solid var(--c)}
+.sub h3{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.pct{font-family:Lexend;font-size:22px;color:var(--c)}
+.sub .bar i{background:var(--c)}
+.li{display:flex;gap:10px;align-items:center;padding:7px 0;cursor:pointer}
+.li .chk{width:22px;height:22px;border-radius:6px}
+.li .chk:checked{background:var(--c);border-color:var(--c)}
+.li .chk:checked::after{width:6px;height:11px}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.links a{text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px;font-weight:600;min-height:40px;display:inline-flex;align-items:center}
+.links a:hover{border-color:var(--c)}
+details summary{cursor:pointer;font-weight:700;padding:8px 0;min-height:44px;display:flex;align-items:center}
+/* Notizen */
+.note{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line);align-items:flex-start}
+.note p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;flex:1}
+.note.done p{text-decoration:line-through;color:var(--mute)}
+.x{border:0;background:none;color:var(--mute);min-width:44px;min-height:44px;font-size:20px;margin:-10px -10px 0 0}
+textarea{width:100%;min-height:84px;resize:vertical}
+.filter{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 4px}
+.filter button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;min-height:40px;font-weight:600;font-size:14px}
+.filter button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.empty{color:var(--mute);padding:14px 0}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+.btn.sm{min-height:40px;padding:0 12px}
+.frame{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card)}
+.frame iframe{display:block;width:100%;height:calc(100vh - 150px);min-height:600px;border:0}
+.tbars{margin-top:12px}.tb{display:grid;grid-template-columns:minmax(0,1fr) 90px 44px;gap:10px;align-items:center;font-size:14px;padding:4px 0}
+.tb .bar{height:8px}.tb b{text-align:right;font-variant-numeric:tabular-nums}
+.soon{border:1px dashed var(--line)!important;color:var(--mute);cursor:default}
+.weak{background:light-dark(#fff6dc,#2a2410);border-radius:12px;padding:12px 14px;margin-top:12px;font-size:15px}
+/* Karteikarten */
+.khead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:4px}
+.kcard{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--c,var(--board));border-radius:16px;padding:20px;margin-top:12px;max-width:820px}
+.kmeta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.kmeta .cnt{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:700}
+.cnt .cn{color:var(--m)}.cnt .cl{color:#cf3553}.cnt .cr{color:#1d6a47}
+.kq{font-size:20px;line-height:1.5;margin:18px 0 6px;overflow-wrap:anywhere}
+.ka{border-top:1px dashed var(--line);margin-top:14px;padding-top:14px;font-size:18px;line-height:1.55;overflow-wrap:anywhere}
+.kq .katex-display,.ka .katex-display{overflow-x:auto;overflow-y:hidden;padding:4px 0}
+.ka code,.kq code{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:0 5px;font-size:.92em}
+.kref{font-size:14px;color:var(--mute);margin-top:12px;display:flex;gap:10px;flex-wrap:wrap}
+.kref a{color:var(--m);font-weight:600}
+.kbtns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:18px}
+.kbtns button{border:0;border-radius:12px;min-height:58px;font-weight:700;color:#fff;line-height:1.15;padding:6px 4px}
+.kbtns button small{display:block;font-weight:600;opacity:.9;font-size:13px;margin-top:3px}
+.kb1{background:#cf3553}.kb2{background:#d9822b}.kb3{background:#1d6a47}.kb4{background:#3b74e0}
+.kshow{width:100%;margin-top:18px;min-height:52px}
+.kdone{text-align:center;padding:26px 10px}
+.kexpl{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 14px 12px;margin-top:14px;font-size:16px;line-height:1.6;overflow-wrap:anywhere}
+.kexpl .katex-display{overflow-x:auto;overflow-y:hidden}
+.klbl{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);font-weight:700;margin:8px 0 4px}
+.ksym{list-style:none;padding:0;margin:0;display:grid;gap:8px}.ksym li{display:flex;gap:12px;align-items:baseline}.ks{min-width:56px;font-size:18px;text-align:center;flex:none}
+.kintro{background:color-mix(in srgb,var(--m) 12%,transparent);border-radius:10px;padding:10px 12px;font-size:15px;margin-top:12px}
+.khow{font-size:13.5px;color:var(--mute);margin-top:10px;line-height:1.5}
+.kxbtn{margin-top:12px}
+.klex summary{cursor:pointer;font-weight:700}
+
+.kdone b{font-family:Lexend;font-size:44px;color:var(--board);display:block;line-height:1}
+.ktab{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+@media(max-width:520px){.ktab{font-size:12.5px}.ktab th,.ktab td{padding:6px 3px}.ktab th:nth-child(4),.ktab td:nth-child(4){display:none}}
+.ktab th,.ktab td{text-align:right;padding:7px 6px;border-top:1px solid var(--line)}
+.ktab th:first-child,.ktab td:first-child{text-align:left}
+.ktab th{color:var(--mute);font-weight:600;border-top:0}
+.kh{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.kh .n{font-family:Lexend;font-weight:700;font-size:40px;line-height:1;color:var(--board)}
+.kh .n small{font-size:15px;color:var(--mute);font-weight:500;margin-left:4px}
+.khint{font-size:13px;color:var(--mute);margin-top:10px}
+@media(max-width:520px){.kq{font-size:18px}.ka{font-size:16.5px}.kcard{padding:16px}.kbtns{gap:6px}.kbtns button{font-size:15px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ===== Design 2 (12.12.): einheitlicher Stil nach shadcn/ui · neutrale Zinc-Töne, Karten, Tabs, Hell/Dunkel ===== */
+:root{--bg:light-dark(#fafafa,#09090b);--card:light-dark(#ffffff,#111113);--ink:light-dark(#09090b,#fafafa);--mute:light-dark(#71717a,#a1a1aa);
+--line:light-dark(#e4e4e7,#27272a);--soft:light-dark(#f4f4f5,#1c1c20);--board:light-dark(#18181b,#fafafa);--on:light-dark(#fafafa,#18181b);
+--fh:"Inter",system-ui,sans-serif;--r:12px;--sh:0 1px 2px rgba(0,0,0,.05),0 1px 3px rgba(0,0,0,.04)}
+body{font:15.5px/1.55 "Inter",system-ui,sans-serif;letter-spacing:-.006em;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.big,.clock,.pct,.exam .d,.exam .left,.ring .c b,.kdone b,.kh .n{font-family:var(--fh)!important;letter-spacing:-.025em}
+h2{font-size:20px;font-weight:650}h3{font-size:17px;font-weight:650}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+/* Kopfleiste */
+.appbar{position:sticky;top:0;z-index:6;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.6) blur(12px);-webkit-backdrop-filter:saturate(1.6) blur(12px);border-bottom:1px solid var(--line)}
+.appbar .top{display:flex;align-items:center;gap:12px;min-height:60px}
+.brand{display:flex;align-items:center;gap:10px;flex:1;font:700 16px/1.1 var(--fh);letter-spacing:-.02em;text-decoration:none}
+.brand .logo{width:30px;height:30px;border-radius:8px;background:var(--board);color:var(--on);display:grid;place-items:center;font-size:15px;font-weight:800}
+.brand small{display:block;font-size:12px;font-weight:500;color:var(--mute);letter-spacing:0}
+.tabs{background:var(--soft);border-radius:10px;padding:4px;gap:2px}
+.tabs a{color:var(--mute);opacity:1;border-radius:7px;padding:6px 12px;font-size:14px;font-weight:600}
+.tabs a:hover{color:var(--ink)}
+.tabs a[aria-current=page]{background:var(--card);color:var(--ink);box-shadow:var(--sh)}
+.appbar .sync{font-size:12px;color:var(--mute);opacity:1;white-space:nowrap}
+.appbar .icb2{border:1px solid var(--line);background:var(--card);border-radius:8px;width:36px;height:36px;display:grid;place-items:center;color:var(--ink);flex:none}
+.appbar .icb2:hover{background:var(--soft)}
+.appbar .mobx{display:none;text-decoration:none}@media(max-width:760px){.appbar .mobx{display:grid}.appbar .top{gap:6px}.appbar .brand{margin-right:auto}}
+.appbar .mobx[aria-current=page]{background:var(--soft)}
+@media(max-width:1100px){.appbar .sync{display:none}}
+@media(max-width:760px){.brand small{display:none}}
+/* Countdown-Karte (nur auf „Heute“) */
+.board{background:radial-gradient(120% 140% at 0% 0%,#27272a 0%,#111113 55%,#09090b 100%);color:#fafafa;border:1px solid #27272a;border-radius:16px;padding:22px 24px;margin-top:22px;box-shadow:0 10px 30px -12px rgba(0,0,0,.35)}
+.board .hero{margin-top:0}
+.big small{color:#d4d4d8}
+.next .sub,.phase{color:#a1a1aa;opacity:1}
+body:not([data-v=heute]) .board{display:none}
+main.wrap{padding-top:16px}
+.subs{align-items:start}.subs>.card,.grid>div>.card:first-child{margin-top:0}
+@media(max-width:760px){.board{padding:16px 16px 10px;margin-top:14px}.big{font-size:64px}}
+/* Bausteine */
+.card{border-radius:var(--r);box-shadow:var(--sh);padding:20px}
+.card+.card{margin-top:16px}.grid{gap:16px}.subs{gap:16px}
+.btn{border-radius:8px;min-height:40px;padding:0 16px;font-weight:600;font-size:14.5px;background:var(--board);color:var(--on);transition:opacity .15s,background .15s}
+.btn:hover{opacity:.9}
+.btn.ghost{background:var(--card);border:1px solid var(--line);color:var(--ink);box-shadow:var(--sh)}
+.btn.ghost:hover{background:var(--soft);opacity:1}
+.ib{border-radius:8px;width:40px;min-width:40px;height:40px;box-shadow:var(--sh)}
+.ib:hover{background:var(--soft)}
+select,input[type=text],textarea{border-radius:8px;background:var(--card);min-height:40px}
+select:focus,input[type=text]:focus,textarea:focus{outline:2px solid var(--ink);outline-offset:1px}
+.chk{width:22px;height:22px;border:1.5px solid color-mix(in srgb,var(--ink) 55%,transparent);border-radius:6px}
+.chk:checked::after{border-color:var(--on);width:6px;height:11px;border-width:0 2.5px 2.5px 0}
+.li .chk:checked::after{border-color:#fff}
+.pill{border-radius:6px;font-size:12px;font-weight:600;padding:2px 8px}
+.bar{height:8px;background:var(--soft)}
+.filter button{border-radius:8px;min-height:36px;padding:5px 12px;box-shadow:var(--sh)}
+.filter button:hover{background:var(--soft)}
+.filter button[aria-pressed=true]{background:var(--board);color:var(--on);border-color:var(--board)}
+.links a{border-radius:8px;background:var(--card);min-height:36px;padding:7px 12px;font-size:13.5px}
+.links a:hover{background:var(--soft)}
+.card.sub{border-top:1px solid var(--line);position:relative;overflow:hidden}
+.card.sub::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--c)}
+.kcard{border-radius:var(--r);box-shadow:var(--sh);border-top:1px solid var(--line);position:relative;overflow:hidden}
+.kcard::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--c,var(--board))}
+.kbtns button{border-radius:10px}
+.weak{border:1px solid light-dark(#fde68a,#3f3412);border-radius:10px}
+.frame{border-radius:var(--r);box-shadow:var(--sh)}
+details summary{font-weight:600}
+.toast{border-radius:10px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.empty{font-size:15px}
+/* Untere Leiste (Handy) */
+.bnav{background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.bnav a{font-size:11px;font-weight:600;padding:9px 0 10px;min-height:58px}
+.bnav a svg{width:21px;height:21px;margin-bottom:3px}
+.bnav a[aria-current=page],.bnav a[aria-current=page] svg{color:var(--ink)}
+.bnav a[aria-current=page] svg{background:var(--soft);border-radius:999px;padding:2px;width:40px;box-sizing:border-box}
+/* Handy: kein seitliches Wackeln, breite Inhalte scrollen in sich */
+:root{--abh:58px}
+html,body{overflow-x:hidden;max-width:100%}
+@supports(overflow:clip){html,body{overflow-x:clip}}
+body{overscroll-behavior-x:none;touch-action:pan-y pinch-zoom}
+img,svg,video,canvas,iframe{max-width:100%}
+.katex-display{overflow-x:auto;overflow-y:hidden;max-width:100%}
+table{max-width:100%}
+.bnav{grid-template-columns:repeat(8,1fr)}
+@media(max-width:400px){.bnav a{font-size:10px;letter-spacing:-.1px}.bnav a[aria-current=page] svg{width:34px}}
+.why{margin-top:10px;font-size:14px;color:var(--mute)}
+.appbar .top{flex-wrap:nowrap}.brand{flex:1 0 auto}
+.appbar .tabs{flex:0 1 auto;overflow-x:auto;scrollbar-width:none;white-space:nowrap;overscroll-behavior-x:contain}.appbar .tabs::-webkit-scrollbar{display:none}
+.appbar .tabs a{flex:none}
+
+/* Lernstand, Fehlerheft, Offline (12.12.) */
+#dash{margin-bottom:16px}
+.ds{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px}
+@media(max-width:900px){.ds{grid-template-columns:1fr;gap:18px}}
+.ds-r summary{display:grid;grid-template-columns:minmax(0,10em) minmax(40px,1fr) 3.2em 4.8em 3.6em;gap:10px;align-items:center;padding:7px 0;cursor:pointer;list-style:none;font-size:14.5px}
+.ds-r summary::-webkit-details-marker{display:none}
+.ds-n{display:flex;align-items:center;gap:8px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ds-n i{width:10px;height:10px;border-radius:3px;flex:none}
+.ds-r b{text-align:right;font-variant-numeric:tabular-nums}
+.ds-l{font-size:13px;font-weight:600}
+.ds-d{font-size:13px;color:var(--mute);text-align:right;font-variant-numeric:tabular-nums}
+.ds-x{padding:2px 0 10px 18px;display:grid;gap:6px;font-size:13px;color:var(--mute)}
+.ds-x>div{display:grid;grid-template-columns:11em minmax(40px,1fr) minmax(0,1.6fr);gap:10px;align-items:center}
+.ds-x .bar i{background:var(--mute)}
+.ds-s{margin:0 0 6px;padding-left:20px;display:grid;gap:9px}
+.ds-s li{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.ds-s a{font-weight:600;text-decoration:none}.ds-s a:hover{text-decoration:underline}
+.ds-s span{font-size:13px;color:var(--mute);white-space:nowrap}
+@media(max-width:520px){.ds-r summary{grid-template-columns:minmax(0,7.5em) minmax(30px,1fr) 2.9em 3.2em;font-size:14px}.ds-l{display:none}.ds-x{padding-left:0}.ds-x>div{grid-template-columns:1fr 1fr}.ds-x>div>span:last-child{grid-column:1/-1}}
+.fh-grid{margin-top:12px}
+.fh-grp{margin-top:16px;font-size:14px}
+.fh-it{border:1px solid var(--line);border-left:4px solid var(--c);border-radius:10px;padding:10px 12px;margin-top:10px}
+.fh-m{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.fh-src{font-weight:600;color:var(--ink)}
+.fh-t{margin:6px 0;font-size:15px}
+.fh-f{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.fh-f .x{margin:0;min-height:36px;min-width:36px}
+.fh-mini{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.fh-mb{text-align:left;border:1px solid var(--line);border-left:4px solid var(--c);background:var(--card);border-radius:10px;padding:8px 10px;min-height:52px;display:grid;gap:2px}
+.fh-mb span{font-size:12.5px;color:var(--mute)}
+.fh-mb:hover{background:var(--soft)}
+.fh-opts{display:grid;gap:8px;margin-top:16px}
+.fh-o{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:12px 14px;min-height:50px;font-size:16px}
+.fh-o:hover:not(:disabled){background:var(--soft)}
+.fh-o.right{border-color:#1d6a47;background:color-mix(in srgb,#1d6a47 14%,var(--card))}
+.fh-o.wrong{border-color:#cf3553;background:color-mix(in srgb,#cf3553 14%,var(--card))}
+.fh-o:disabled{cursor:default;color:var(--ink);opacity:1}
+.bnav{grid-template-columns:repeat(9,1fr)}
+@media(max-width:430px){.bnav a{font-size:9.5px;letter-spacing:-.2px}.bnav a svg{width:19px;height:19px}.bnav a[aria-current=page] svg{width:30px}}
+</style>
+</head>
+<body>
+<header class="appbar">
+ <div class="wrap top">
+  <a class="brand" href="#heute"><span class="logo" aria-hidden="true">E</span><span>Emres Uni<small>WiSe 26/27</small></span></a>
+  <nav class="tabs" aria-label="Ansichten">
+    <a href="#heute">Heute</a><a href="#stundenplan">Stundenplan</a><a href="#karten">Karten</a><a href="#shorts">Shorts</a><a href="#tutor">Tutor</a><a href="#training">Trainer</a><a href="#blatt">Übungsblatt</a><a href="#fehler">Fehlerheft</a><a href="#probe">Probeklausur</a><a href="#statistik">Statistik</a><a href="#pruefungen">Prüfungen</a><a href="#faecher">Fächer</a><a href="#notizen">Notizen</a><a href="professor.html">Professor 🎧</a>
+  </nav>
+  <span class="sync" id="sync">Lädt …</span>
+  <a class="icb2 mobx" href="#stundenplan" aria-label="Stundenplan" title="Stundenplan"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 13h3M8 17h3M14 13h2"/></svg></a><a class="icb2 mobx" href="#probe" aria-label="Probeklausur" title="Probeklausur"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg></a><a class="icb2 mobx" href="#statistik" aria-label="Statistik" title="Statistik"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></a><a class="icb2 mobx" href="professor.html" aria-label="Professor (Audio)" title="Professor"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="3" y="14" width="4" height="7" rx="1.5"/><rect x="17" y="14" width="4" height="7" rx="1.5"/></svg></a>
+  <button class="icb2" id="theme" type="button" aria-label="Farbschema wechseln" title="Hell / Dunkel / System"></button>
+  <button class="btn ghost" id="install" hidden>Als App installieren</button>
+ </div>
+</header>
+<div class="wrap"><section class="board" aria-label="Countdown">
+  <div class="hero">
+   <div>
+    <div class="big" id="big">–</div>
+    <div class="next" id="next"></div>
+   </div>
+   <div>
+    <div class="tl" id="tl" role="img" aria-label="Zeitleiste vom 15. Dezember bis 18. Februar mit Lernphasen und Klausuren"><svg id="tlsvg"></svg></div>
+    <div class="phase" id="phase"></div>
+   </div>
+  </div>
+</section></div>
+
+<main class="wrap">
+ <!-- HEUTE -->
+ <section class="view" id="v-heute">
+  <div class="card" id="lern"></div>
+  <div class="card" id="dash"></div>
+  <div class="grid">
+   <div>
+    <div class="card">
+     <div class="daynav">
+      <button class="ib" id="prev" aria-label="Vorheriger Tag">‹</button>
+      <h2 id="dtitle">Heute</h2>
+      <button class="ib" id="nextd" aria-label="Nächster Tag">›</button>
+     </div>
+     <div class="row small muted" style="justify-content:space-between;margin-bottom:6px"><span id="dmeta"></span><span id="dcount"></span></div>
+     <div class="bar"><i id="dbar" style="width:0"></i></div>
+     <div id="tasks" style="margin-top:8px"></div>
+     <button class="btn ghost small" id="today" hidden style="margin-top:10px">Zurück zu heute</button>
+     <details class="why"><summary>Warum so?</summary><p>Der Tag ist nach Lernforschung gebaut:</p><ul><li><b>Zuerst aus dem Kopf</b> aufschreiben, was vom letzten Mal noch da ist. Das ist schon Abrufen und zeigt dir die Lücken.</li><li><b>Dann Neues verstehen</b> an vorgerechneten Beispielen der Lernseite. Für Einsteiger sind ausgearbeitete Beispiele wirksamer als gleich selbst zu probieren (Sweller, Worked-Example-Effekt).</li><li><b>Dann selbst rechnen, gemischt</b>, auch mit älteren Themen (Übungsblatt, Trainer). Abrufen und Mischen gehören zu den am besten belegten Lernmethoden; Markieren und Wiederlesen bringen dagegen wenig (Dunlosky und Kollegen 2013).</li><li><b>Karteikarten jeden Tag kurz</b>, weil verteilt wiederholen besser hält als geballt.</li></ul></details>
+    </div>
+   </div>
+   <div>
+    <div class="card" id="kheute" hidden></div>
+    <div class="card">
+     <h2>Lern-Timer</h2>
+     <div class="timer">
+      <div class="ring"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="64" fill="none" stroke="var(--line)" stroke-width="14"/><circle id="ringc" cx="75" cy="75" r="64" fill="none" stroke="var(--board)" stroke-width="14" stroke-linecap="round" stroke-dasharray="402" stroke-dashoffset="402"/></svg>
+       <div class="c"><div><b id="rmin">0</b><br><span class="small muted" id="rgoal">von 120 Min.</span></div></div></div>
+      <div>
+       <div class="clock" id="clock">00:00</div>
+       <div class="row" style="margin:8px 0">
+        <select id="tsub" aria-label="Fach"></select>
+        <button class="btn" id="tbtn">Start</button>
+       </div>
+       <div class="row small"><span class="muted">Vergessen?</span><button class="btn ghost sm" data-add="15">+15</button><button class="btn ghost sm" data-add="30">+30</button><button class="btn ghost sm" data-add="-15">−15</button></div>
+       <div class="small muted" id="tsplit" style="margin-top:6px"></div>
+      </div>
+     </div>
+     <details class="why"><summary>Warum so?</summary><p><b>In Blöcken mit Pause.</b> Nach etwa 50 Minuten erinnert dich der Timer an 5 bis 10 Minuten Pause: aufstehen, trinken, nicht aufs Handy. Kurze Ruhepausen nach dem Lernen helfen beim Festigen (Wamsley 2019). Ob nun genau 25 oder 50 Minuten besser sind, ist nicht sauber belegt; wichtig ist, regelmäßig abzusetzen.</p><p><b>Schlaf ist Lernzeit.</b> Im Schlaf wird der Stoff des Tages gefestigt. Eine Nacht durchlernen vor der Klausur kostet mehr, als sie bringt.</p></details>
+    </div>
+    <div class="card">
+     <h2>Lernkalender</h2>
+     <div class="cal" id="cal"></div>
+     <div class="legend"><span>weniger</span><i style="background:var(--line)"></i><i style="background:#b9dcc9"></i><i style="background:#5fae86"></i><i style="background:#1d6a47"></i><span>Tagesziel erreicht</span><span style="margin-left:auto" id="streak"></span></div>
+     <a class="btn ghost small" href="#statistik" style="margin-top:12px;display:inline-flex;align-items:center;text-decoration:none">Statistik und Wochenbilanz →</a>
+    </div>
+    <div class="card" id="offl"></div>
+   </div>
+  </div>
+ </section>
+
+ <!-- LERNSITZUNG (lernen.js) -->
+ <section class="view" id="v-lernen"></section>
+
+ <!-- KARTEIKARTEN -->
+ <section class="view" id="v-karten">
+  <div class="khead"><h2 style="margin:0">Karteikarten</h2><span class="small muted" id="kstat"></span></div>
+  <div class="filter" id="kfilter" aria-label="Fach"></div>
+  <div id="kbox"></div>
+  <div class="card klex" style="margin-top:16px;max-width:820px"><details id="klex"><summary>Zeichen-Lexikon: Was bedeutet ∈, ∪, ∩, ∨, ∧ …?</summary><div id="klexbox" style="margin-top:10px"></div></details></div>
+  <div style="max-width:820px"><details class="why"><summary>Warum so?</summary><p><b>Erst antworten, dann umdrehen.</b> Sag oder denk die Antwort vollständig, bevor du aufdeckst. Nur so wirkt der Testing-Effekt: Abrufen festigt das Gedächtnis stärker als erneutes Lesen (Roediger und Karpicke 2006; Dunlosky und Kollegen 2013).</p><p><b>Lieber täglich 15 Minuten als einmal zwei Stunden.</b> Der Algorithmus legt jede Karte kurz vor dem Vergessen wieder vor. Verteiltes Wiederholen schlägt Pauken, und je weiter die Klausur weg ist, desto größer dürfen die Abstände sein (Cepeda und Kollegen 2008).</p><p><b>Ehrlich bewerten.</b> „Gut“ nur, wenn es ohne Zögern kam. Zu nachsichtige Bewertung lässt die Karte zu spät wiederkommen.</p></details></div>
+  <div class="card" style="margin-top:20px;max-width:820px">
+   <details><summary>Übersicht und Einstellungen</summary>
+    <div id="kstats" style="overflow-x:auto"></div>
+    <div class="row" style="margin-top:14px"><label for="knew">Neue Karten pro Tag</label><select id="knew"><option>5</option><option>10</option><option>15</option><option>20</option><option>30</option><option>50</option></select></div>
+    <label class="li" style="margin-top:6px"><input type="checkbox" class="chk" id="km2"><span>Mathe 2 (DGL, mehrdim. Analysis) unter „Alle“ mitlernen</span></label>
+    <p class="khint">So funktioniert es: Nach jeder Antwort bewertest du dich. Der FSRS-Algorithmus (Open Spaced Repetition) berechnet daraus, wann du die Karte fast vergessen hättest, und legt sie genau dann wieder vor. Unter „Alle“ kommen neue Karten im Takt des Lernplans dazu, Mathe zuerst; im Fach-Filter kannst du jedes Fach vorziehen. Dein Fortschritt wird mit deinen anderen Geräten synchronisiert.</p>
+   </details>
+  </div>
+ </section>
+
+ <!-- LERN-SHORTS (shorts.js) -->
+ <section class="view" id="v-shorts"></section>
+
+ <!-- KI-TUTOR (tutor.js) -->
+ <section class="view" id="v-tutor"></section>
+
+ <!-- TRAINER -->
+ <section class="view" id="v-training">
+  <div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 style="margin:0">Mathe-1-Klausurtrainer</h2><span class="small muted" id="trsync">Deine Ergebnisse fließen in den Lernstand ein.</span></div>
+  <details class="why"><summary>Warum so?</summary><p><b>Nimm „Gemischt“ oder die Probeklausur.</b> Aufgaben verschiedener Themen durcheinander fühlen sich zäher an als zehn gleiche hintereinander, trainieren aber genau das, was die Klausur verlangt: erkennen, welcher Lösungsweg passt (Interleaving, Rohrer und Taylor 2007; Rohrer und Kollegen 2020: 61 % gegenüber 38 % einen Monat später).</p><p><b>Fehler sind eingeplant.</b> Ein falscher Versuch mit anschließender Lösung bringt mehr als gleich nachzulesen. Rechne deshalb erst, auch wenn du unsicher bist. Für Rechenwege auf Papier nimm das <a href="#blatt/m">Übungsblatt</a>.</p></details>
+  <div class="frame" style="margin-top:10px"><iframe id="trf" title="Mathe-1-Klausurtrainer" loading="lazy"></iframe></div>
+ </section>
+
+ <!-- ÜBUNGSBLATT (blatt.js) -->
+ <section class="view" id="v-blatt"></section>
+
+ <!-- FEHLERHEFT (fehler.js) -->
+ <section class="view" id="v-fehler"></section>
+
+ <!-- PROBEKLAUSUR (probe.js) -->
+ <section class="view" id="v-probe"></section>
+
+ <!-- STATISTIK (extra.js) -->
+ <section class="view" id="v-statistik"></section>
+ <section class="view" id="v-stundenplan"></section>
+
+ <!-- PRÜFUNGEN -->
+ <section class="view" id="v-pruefungen">
+  <div class="card">
+   <h2>Klausuren WiSe 26/27</h2>
+   <div id="exams"></div>
+   <p class="small muted" style="margin-bottom:0">Alle angemeldet und zugelassen (Studierendenportal, Stand 11.12.2026). <a href="https://studonline.hs-bochum.de">Studierendenportal</a> · Testate Mathe 1 und Informatik haben noch keinen Termin. Lernen fürs Testat: <a href="matlab.html#s7b">Mathe 1 (MATLAB)</a> · <a href="informatik-testat.html">Informatik (Praktika)</a></p>
+  </div>
+ </section>
+
+ <!-- FÄCHER -->
+ <section class="view" id="v-faecher"><div class="subs" id="subs"></div></section>
+
+ <!-- NOTIZEN -->
+ <section class="view" id="v-notizen">
+  <div class="card">
+   <h2>Notizen</h2>
+   <form id="nform">
+    <textarea id="ntext" placeholder="z. B. Taylor-Restglied nochmal üben, in der Übung nachfragen …" aria-label="Neue Notiz"></textarea>
+    <div class="row" style="margin-top:8px"><select id="nsub" aria-label="Fach"></select><button class="btn" type="submit">Speichern</button></div>
+   </form>
+   <div class="filter" id="nfilter"></div>
+   <div id="notes"></div>
+  </div>
+ </section>
+</main>
+
+<nav class="bnav" aria-label="Ansichten">
+ <a href="#heute"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Heute</a>
+ <a href="#karten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="14" height="12" rx="2"/><path d="M7 4h12a2 2 0 0 1 2 2v10"/></svg>Karten</a>
+ <a href="#shorts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 9.5v5l4-2.5z" fill="currentColor"/></svg>Shorts</a>
+ <a href="#tutor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/><path d="M9 10h.01M12 10h.01M15 10h.01"/></svg>Tutor</a>
+ <a href="#training"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19h16M7 15l3-4 3 2 4-6"/></svg>Trainer</a>
+ <a href="#blatt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l4 4v14H6z"/><path d="M9 13l2 2 4-5"/></svg>Blatt</a>
+ <a href="#fehler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h11l3 3v13H5z"/><path d="M9 9l6 6M15 9l-6 6"/></svg>Fehler</a>
+ <a href="#pruefungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>Termine</a>
+ <a href="#faecher"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/></svg>Fächer</a>
+ <a href="#notizen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h14v16H5zM8 9h8M8 13h8M8 17h5"/></svg>Notizen</a>
+</nav>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="sync.js"></script>
+<script src="fsrs.js"></script>
+<script src="karten.js"></script>
+<script src="erklaer.js"></script>
+<script>
+{
+/* ---------- Daten ---------- */
+const A='https://claude.ai/artifact/',MO='https://moodle.hs-bochum.de/course/view.php?id=';
+const LS={T1:A+'DEkjoJza5P8kf74ETttTcY',T2:A+'BhmQjuQbA2GXyfJespUzTs',T3:A+'TmDC5VpVAJ21wiv6dtBYeg',T4:A+'KW168haZVVD9xMMfFsC3FK',T5:A+'RC7RSdXxh1acxNKEb4c5aX',T6:A+'6niTeiEUv8y1aMccZB8R5i',KT:A+'DBU2mPyexDVmFf6yCahCHe'};
+const SUBJ=[
+ {k:'m',n:'Mathe 1',c:'var(--m)',hex:'#3b74e0',date:'2027-02-02',time:'09:00–11:00',room:'PC-Räume C1-06, C1-07, C3-14',form:'Moodle-Klausur, 120 Min., ca. 30 Kurzaufgaben, kein Taschenrechner (Stand 2016)',prof:'Prof. Gurris',note:'Zählt doppelt (10 CP)',
+  links:[['Teil 1 · Grundlagen, Funktionen, Polynome, komplexe Zahlen',LS.T1],['Teil 2 · Vektoren, Grenzwerte, Ableitung, Taylor',LS.T2],['Teil 3 · Integralrechnung',LS.T3],['Teil 4 · Matrizen und LGS',LS.T4],['Klausurtrainer (in der App)','#training'],['Lernvideos je Thema (YouTube + eigene)','lernvideos.html#m'],['Eigene Animationen (10)','videos.html'],['MATLAB-Praktikum (Testat)','matlab.html'],['Moodle (Gurris)',MO+'640'],['Sciebo-Videos','https://hs-bochum.sciebo.de/s/TOpKiRaakwWCj32']],
+  more:[['Teil 5 · DGL (Mathe 2)',LS.T5],['Teil 6 · Mehrdim. Analysis (Mathe 2)',LS.T6]],
+  topics:['Elementare Funktionen (Monotonie, Beschränktheit, D/W)','Komplexe Zahlen und Wurzelziehen','Polynome (Horner, Nullstellen, Linearfaktoren)','Grenzwerte und Stetigkeit','Differentialrechnung (Regeln, Extrema, Wendepunkte)','Taylor-Polynome','Integralrechnung (Methoden, Flächen)','Partialbruchzerlegung','Vektoren, Kreuz- und Spatprodukt','Matrizen, Rang, Determinante','LGS homogen/inhomogen, mit Parameter']},
+ {k:'pm',n:'Produktionsmanagement',c:'var(--pm)',hex:'#e07a2e',date:'2027-02-08',time:'16:00 oder 17:30',room:'H9, C0/C1/C3/C5-Räume',form:'Elektronische Prüfung',prof:'Dr. Tenberge',note:'Gruppe (16:00/17:30) kommt ca. 1 Woche vorher in Moodle',pages:[['Produktionsmanagement lernen',A+'6aiD85PTgVaeP8ubmuUhyu']],links:[['Lernvideos je Thema','lernvideos.html#pm'],['Moodle (Tenberge)',MO+'2047']]},
+ {k:'inf',n:'Informatik',c:'var(--inf)',hex:'#8a5ad8',date:'2027-02-12',time:'09:00–10:00',room:'C0-08, C0-09, C1-06, C1-07, C3-14',form:'Elektronische Prüfung, 60 Min.',prof:'Prof. Eikelberg',note:'Testat noch ohne Termin',pages:[['Lernseite Informatik',A+'RZqxhomfrPxNTCcbapyAL3']],links:[['Testat: Praktika lernen','informatik-testat.html'],['Lernvideos je Thema','lernvideos.html#inf'],['Moodle (Eikelberg)',MO+'11577']]},
+ {k:'wr',n:'Wirtschaftsrecht',c:'var(--wr)',hex:'#cf3553',date:'2027-02-15',time:'13:30–15:00',room:'Hörsaal H9',form:'Klausur, 90 Min.',prof:'Prof. Ünsal / Zeller',note:'',pages:[['Wirtschaftsrecht lernen',A+'RHRbpXgYa5YG4f2f3x6MJF']],links:[['Lernvideos je Thema','lernvideos.html#wr'],['Moodle (WR)',MO+'11739']]},
+ {k:'mk',n:'Grundlagen Marketing',c:'var(--mk)',hex:'#14a08a',date:'2027-02-18',time:'08:30–10:00',room:'Blue Box, H9',form:'Klausur, 90 Min.',prof:'Prof. Riegermann',note:'Riegermanns Skript ist die Hauptquelle',pages:[['Lernseite Grundlagen Marketing',A+'BPFFPmcnDZwP8uVt1PrbC9']],links:[['Lernvideos je Thema','lernvideos.html#mk'],['Moodle (Riegermann)',MO+'6660'],['Moodle (Schlottmann)',MO+'5909']]}
+];
+const TRT={fkt:['Funktionen & Polynome','T1'],kz:['Komplexe Zahlen','T1'],gw:['Grenzwerte & Stetigkeit','T2'],abl:['Ableitung & Taylor','T2'],int:['Integral & Partialbrüche','T3'],vek:['Vektoren','T2'],la:['Matrizen, LGS & Vektorräume','T4']};
+const SK=Object.fromEntries(SUBJ.map(s=>[s.k,s]));
+const STAND=['Skript durchgearbeitet','Übungen gerechnet','Altklausuren bearbeitet','Zusammenfassung geschrieben','Schwache Themen wiederholt'];
+
+/* ---------- Datum ---------- */
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const ds=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const add=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ds(d)};
+const diff=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const WD=['So','Mo','Di','Mi','Do','Fr','Sa'];
+const fmt=s=>{const d=pd(s);return WD[d.getDay()]+' '+String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'};
+const todayS=()=>ds(new Date());
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- Lernplan ---------- */
+const WEEKS=[
+ ['2026-12-15','2026-12-21','T1',['Mengen, Zahlbereiche, Potenz- und Logarithmenregeln','Gleichungen, Ungleichungen, Beträge, Summenzeichen','Funktionen: Definitions-/Wertebereich, Monotonie, Beschränktheit','Elementare Funktionen und ihre Graphen','Polynome: Horner-Schema, Nullstellen, Linearfaktoren','Komplexe Zahlen: Rechnen, Polarform, Wurzelziehen']],
+ ['2026-12-22','2026-12-28','T2',['Vektoren: Betrag, Skalarprodukt, Winkel','Kreuz- und Spatprodukt','Folgen, Grenzwerte und Stetigkeit']],
+ ['2026-12-29','2027-01-04','T2',['Ableitungsregeln (Produkt, Quotient, Kette)','Tangenten und Kurvendiskussion','Extremwerte, Wendepunkte, Anwendungsaufgaben','Taylor-Polynome']],
+ ['2027-01-05','2027-01-11','T3',['Stammfunktionen und Grundintegrale','Bestimmtes Integral und Flächen','Substitution','Partielle Integration','Partialbruchzerlegung','Integral-Mix im Klausurtrainer']],
+ ['2027-01-12','2027-01-21','T4',['Matrizen: Rechenregeln, Transponierte','Matrixmultiplikation','Determinanten','Inverse Matrix','Rang einer Matrix','LGS: Gauß-Verfahren','LGS homogen/inhomogen, Lösbarkeit','LGS mit Parameter','Cramer\'sche Regel, kurz Vektorraum/Basis']]
+];
+const HOL={'2026-12-24':'Heiligabend: frei','2026-12-25':'1. Weihnachtstag: frei','2026-12-26':'2. Weihnachtstag: frei','2026-12-31':'Silvester: locker, 30 Min. Ableitungen wiederholen','2027-01-01':'Neujahr: frei'};
+const KT=['Probeklausur im Klausurtrainer: 30 Fragen, 120 Min. am Stück','Fehler aus der Probeklausur nacharbeiten (Lernseite + Lösungsheft)','Mathe1_Probeklausur.pdf unter Zeit rechnen','Online-Klausur-Screenshots durchgehen, jede Aufgabe selbst lösen','Schwächstes Thema laut Trainer-Statistik gezielt üben','Probeklausur im Klausurtrainer, Ziel: besser als beim letzten Mal','Beispielklausur 2016 rechnen','Gemischtes Training: je 3 Aufgaben aus allen Themen','Spickzettel der Lernseiten 1–4 durchgehen'];
+const PH2={
+ '2027-02-02':[['m','Klausur Mathe 1, 09:00–11:00, C1-06/C1-07/C3-14. Viel Erfolg!'],[null,'Nachmittag frei: Pause, du hast sie dir verdient']],
+ '2027-02-03':[['pm','Überblick: Zusammenfassung WiSe 23/24 (Gruppe) lesen'],['pm','Themenliste anlegen: was kommt in den Altklausuren dran?']],
+ '2027-02-04':[['pm','PM_Klausurfragen.pdf: erste Hälfte beantworten'],['pm','Unklare Begriffe in der Zusammenfassenden Vorbereitung nachlesen']],
+ '2027-02-05':[['pm','PM_Klausurfragen.pdf: zweite Hälfte'],['pm','Online-Klausur 2023 (Screenshots) selbst lösen']],
+ '2027-02-06':[['pm','Prüfung Tenberge 2021/22 unter Zeit rechnen'],['pm','Fehler nacharbeiten']],
+ '2027-02-07':[['pm','Schwache Themen wiederholen, Formeln und Rechenwege festigen'],['pm','Klausurgruppe 16:00/17:30 in Moodle prüfen']],
+ '2027-02-08':[['pm','Vormittags nur Wiederholung, dann Klausur PM (16:00 oder 17:30)'],['inf','Abends locker: Informatik-Altklausur 2023 überfliegen']],
+ '2027-02-09':[['inf','Altklausur 2023 Aufgabe 1: Variablen, Internetdienste, Intranet'],['inf','Dualzahlen und Zahlensysteme üben']],
+ '2027-02-10':[['inf','Struktogramme lesen und selbst zeichnen (Aufgabe 2)'],['inf','Aufgabe 3 komplett rechnen']],
+ '2027-02-11':[['inf','Altklausur unter Zeit (60 Min.) rechnen'],['inf','Lücken schließen, Moodle-Folien zu schwachen Themen']],
+ '2027-02-12':[['inf','Klausur Informatik, 09:00–10:00'],['wr','Nachmittags: Wirtschaftsrecht-Karteikarten vom Januar wiederholen']],
+ '2027-02-13':[['wr','WR_Fragen-und-Antworten durchgehen'],['wr','Altklausur Aufgaben 1–15 lösen (Prüfungsschema!)']],
+ '2027-02-14':[['wr','Altklausur Aufgaben 16–30 lösen'],['wr','Mit den Lösungsblättern vergleichen, Fälle wiederholen']],
+ '2027-02-15':[['wr','Klausur Wirtschaftsrecht, 13:30–15:00, H9'],['mk','Abends: Marketing-Karteikarten wiederholen']],
+ '2027-02-16':[['mk','Riegermann-Skript: Definitionen und Modelle'],['mk','Altklausur WS 25/26 rechnen (Break-Even, Preiselastizität, Scoring)']],
+ '2027-02-17':[['mk','Zwei weitere Altklausuren unter Zeit'],['mk','Rechenaufgaben-Typen noch einmal: Teilkosten, Cluster, Skalen']],
+ '2027-02-18':[['mk','Klausur Grundlagen Marketing, 08:30–10:00. Danach: geschafft!']]
+};
+function plan(s){
+ const d=pd(s),wd=d.getDay(),it=[];let ph='',goal=120,title='';
+ if(s<'2026-12-15'){ph='Warm-up';goal=60;title='Ankommen und Material kennenlernen';
+  it.push({id:'w1',s:'m',t:'Lernseite Teil 1 anschauen: Aufbau und „Was steckt dahinter?“',l:LS.T1},{id:'w2',s:'m',t:'Klausurtrainer ausprobieren: 10 Aufgaben gemischt',l:'#training'},{id:'w3',s:null,t:'Diese App auf Handy und PC öffnen'});return{ph,goal,title,it}}
+ if(s<='2027-02-01'){
+  ph='Phase 1 · Mathe-Kern';
+  if(HOL[s]){goal=s==='2026-12-31'?30:0;title=HOL[s];if(goal)it.push({id:'h',s:'m',t:'Ableitungsregeln auf Lernseite Teil 2 wiederholen',l:LS.T2});return{ph,goal,title,it}}
+  if(wd===0){goal=60;title='Sonntag = Puffer';it.push({id:'p1',s:'m',t:'Nachholen, was diese Woche liegen geblieben ist'},{id:'p2',s:'m',t:'Oder: 15 Aufgaben im Klausurtrainer als Wochen-Check',l:'#training'});return{ph,goal,title,it}}
+  if(s>='2027-01-22'){
+   let n=0;for(let x='2027-01-22';x<s;x=add(x,1))if(pd(x).getDay()!==0)n++;
+   ph='Phase 1 · Klausurtraining';
+   if(s==='2027-02-01'){title='Letzter Tag vor Mathe';it.push({id:'k',s:'m',t:'Spickzettel der Lernseiten 1–4 locker durchgehen'},{id:'k2',s:null,t:'Früh schlafen, Ausweis und Studienausweis bereitlegen'});goal=60;return{ph,goal,title,it}}
+   title='Klausurtraining';it.push({id:'k',s:'m',t:KT[n%KT.length],l:'#training'});return{ph,goal,title,it}}
+  const w=WEEKS.find(w=>s>=w[0]&&s<=w[1]);
+  let n=0;for(let x=w[0];x<s;x=add(x,1))if(pd(x).getDay()!==0&&!HOL[x])n++;
+  const tp=w[3][Math.min(n,w[3].length-1)];
+  if(w[0]==='2026-12-22')goal=60,ph='Phase 1 · lockere Woche';
+  title=tp;
+  const prevTp=n>0?w[3][Math.min(n-1,w[3].length-1)]:null;
+  it.push(!prevTp&&w[0]==='2026-12-15'?{id:'r',s:'m',t:'Aufwärmen, 5 Min.: Zeichen-Lexikon lesen (∈, ∪, ∩, ∨, ∧ …), damit dir heute kein Zeichen fremd ist',l:'#karten/lexikon'}:{id:'r',s:'m',t:'Aufwärmen, 5 Min. ohne Unterlagen: '+(prevTp?'Was weißt du noch zu „'+prevTp+'“?':'Was weißt du noch von letzter Woche?')+' Auf dem Übungsblatt („Aus dem Kopf“) aufschreiben, dann vergleichen. Fehlt dir ein Begriff, schau ihn nach, statt zu raten',l:'#blatt/m'},{id:'a',s:'m',t:'Lernseite '+w[2].slice(1)+': '+tp,l:LS[w[2]]},{id:'b',s:'m',t:'Passende Aufgaben im Mathe1_Loesungsheft rechnen'},{id:'c',s:'m',t:'Klausurtrainer: 10 Aufgaben zum Thema',l:'#training'},{id:'u',s:'m',t:'Übungsblatt „Gemischt“: 4 Aufgaben mit Stift, auch ältere Themen, dann mit der Lösung vergleichen',l:'#blatt/m'});
+  if(s>='2027-01-05'){const v={1:'wr',3:'wr',5:'wr',2:'mk',4:'mk',6:'inf'}[wd];const vt={wr:'Wirtschaftsrecht: Karteikarten (Begriffe, Paragrafen, Prüfungsschema)',mk:'Marketing: Karteikarten (Definitionen, Modelle)',inf:'Informatik: Aufgabentypen der Altklausur 2023 anschauen'}[v];it.push({id:'v',s:v,t:'Vorlauf 30 Min. · '+vt});goal=150}
+  return{ph,goal,title,it}}
+ if(s<='2027-02-18'){ph='Phase 2 · Klausurblock';goal=240;const p=PH2[s];
+  title=p?'':'Klausurblock';if(p)p.forEach((x,i)=>it.push({id:'k'+i,s:x[0],t:x[1]}));
+  if(['2027-02-02','2027-02-08','2027-02-12','2027-02-15','2027-02-18'].includes(s))goal=s==='2027-02-02'?0:120;
+  title=(p&&p[0][0]?SK[p[0][0]].n:'Klausurblock');return{ph,goal,title,it}}
+ return{ph:'Semesterferien',goal:0,title:'Alle Klausuren geschafft',it}}
+
+/* ---------- Speicher: db mit lokalem Spiegel ---------- */
+const st={checks:{},log:{},notes:{},set:{},cards:{},cardlog:{},blatt:{},fehler:{},lp:{},probe:{},sitzung:{},tr:{S:{stats:{},exams:[]},by:{}}};
+try{const c=JSON.parse(localStorage.getItem('uniapp')||'null');if(c)Object.assign(st,c)}catch(e){}
+const saveLocal=()=>{try{localStorage.setItem('uniapp',JSON.stringify(st))}catch(e){}};
+let db=null;const q={};
+// Ohne Netz: Änderungen in "unipending" merken und nachreichen, sobald wieder online
+let pend={};try{pend=JSON.parse(localStorage.getItem('unipending')||'{}')||{}}catch(e){}
+const savePend=()=>{try{localStorage.setItem('unipending',JSON.stringify(pend))}catch(e){}};
+function write(path,data,mt){window.uniMT&&uniMT(path,mt); // eine Schreibaktion pro Dokument gleichzeitig
+ saveLocal();const tk=Date.now()+Math.random();pend[path]={d:data,k:tk};savePend();if(!db||!navigator.onLine){netMsg();return}
+ const go=async()=>{q[path]={busy:true};let ok=false;try{data===null?await db.doc(path).delete():await db.doc(path).set(data);ok=true}catch(e){syncMsg('Speichern fehlgeschlagen, lokal gesichert')}
+  if(ok&&pend[path]&&pend[path].k===tk){delete pend[path];savePend()}const n=q[path].next;delete q[path];if(n){write(path,n.d)}};
+ if(q[path]&&q[path].busy){q[path].next={d:data};return}go()}
+function flushPend(){if(!db||!navigator.onLine)return;Object.entries(pend).forEach(([p,v])=>{if(!q[p])write(p,v.d)})}
+function netMsg(){const n=Object.keys(pend).length;if(!navigator.onLine)syncMsg('Offline'+(n?' · '+n+' Änderungen warten':' · lokal gesichert'))}
+addEventListener('online',()=>{syncMsg('Wieder online, gleiche ab …');flushPend();setTimeout(()=>{if(!Object.keys(pend).length)syncMsg('Synchronisiert ✓')},4000)});
+addEventListener('offline',netMsg);
+const syncEl=document.getElementById('sync');
+function syncMsg(t){syncEl.textContent=t}
+
+/* ---------- Ansichten ---------- */
+const V=['heute','stundenplan','lernen','shorts','karten','tutor','training','blatt','fehler','probe','statistik','pruefungen','faecher','notizen'];
+function route(){const hs=location.hash.slice(1).split('/'),h=hs[0];const v=V.includes(h)?h:'heute';
+ if(v==='karten'){kKatex();if(hs[1]==='lexikon'){const d=document.getElementById('klex');if(d){d.open=true;renderLex();setTimeout(()=>d.scrollIntoView({block:'start'}),60)}}if(hs[1]&&(hs[1]==='alle'||KSN[hs[1]])&&kf!==hs[1]){kf=hs[1];kcur=null;kshown=false}renderKarten()}
+ if(v==='faecher'&&typeof kF==='function')renderSubs();
+ V.forEach(x=>document.getElementById('v-'+x).classList.toggle('on',x===v));document.body.dataset.v=v;if(v==='heute')requestAnimationFrame(drawTL);
+ if(v==='training'&&!trf.getAttribute('src'))trf.src='trainer.html';
+ if(v==='blatt'&&window.UNI&&UNI.renderBlatt)UNI.renderBlatt();
+ if(v==='fehler'&&window.UNI&&UNI.renderFehler)UNI.renderFehler(hs.slice(1));
+ if(v==='statistik'&&window.UNI&&UNI.renderStats)UNI.renderStats();
+ if(v==='probe'&&window.UNI&&UNI.renderProbe)UNI.renderProbe(hs.slice(1));
+ if(v==='heute'&&window.UNI&&UNI.renderDash){UNI.renderDash();UNI.renderOff&&UNI.renderOff()}
+ document.querySelectorAll('.tabs a,.bnav a,.appbar .mobx').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ window.UNI&&(UNI.onRoute||[]).forEach(f=>{try{f(v)}catch(e){}})}
+addEventListener('hashchange',()=>{route();scrollTo(0,0);if(location.hash.startsWith('#karten')&&innerWidth<=760)document.getElementById('v-karten').scrollIntoView()});
+
+/* ---------- Tafel ---------- */
+const T0='2026-12-15',T1='2027-02-18';
+function hero(){
+ const t=todayS(),now=new Date();
+ const nx=SUBJ.find(s=>s.date>=t);
+ const big=document.getElementById('big'),next=document.getElementById('next');
+ if(nx){const n=diff(t,nx.date);big.innerHTML=(n===0?'Heute':n)+(n===0?'':'<small>'+(n===1?'Tag':'Tage')+'</small>');
+  next.innerHTML='bis <b>'+esc(nx.n)+'</b><div class="sub">'+fmt(nx.date)+', '+esc(nx.time)+' · '+esc(nx.room)+'</div>'}
+ else{big.textContent='✓';next.innerHTML='<b>Alle Klausuren geschafft.</b>'}
+ const p=plan(t);document.getElementById('phase').textContent=(p.ph?p.ph+' · ':'')+'noch '+Math.max(0,diff(t,T1))+' Tage bis zur letzten Klausur';
+ drawTL()}
+const svg=document.getElementById('tlsvg');
+function drawTL(){
+ const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+ const tot=diff(T0,T1),x=s=>12+(W-24)*Math.max(0,Math.min(1,diff(T0,s)/tot));
+ const y=H-46,narrow=W<480;let o='';
+ const ph=[[T0,'2026-12-21','Grundl.'],['2026-12-22','2026-12-28','Vekt.'],['2026-12-29','2027-01-04','Ableit.'],['2027-01-05','2027-01-11','Integral'],['2027-01-12','2027-01-21','Lin. Alg.'],['2027-01-22','2027-02-01','Training'],['2027-02-02',T1,'Klausurblock']];
+ ph.forEach((p,i)=>{const a=x(p[0]),b=x(add(p[1],1));o+=`<rect x="${a+1}" y="${y}" width="${Math.max(0,b-a-2)}" height="14" rx="4" fill="rgba(243,241,231,${i===6?.32:.14+.04*(i%2)})"/>`;
+  if(!narrow||i%2===0||i===6)o+=`<text x="${(a+b)/2}" y="${y+32}" fill="#f3f1e7" opacity=".75" font-size="12" text-anchor="middle">${p[2]}</text>`});
+ const step=(y-26)/5;SUBJ.forEach((s,i)=>{const a=x(s.date),top=2+i*step;
+  o+=`<line x1="${a}" y1="${top+10}" x2="${a}" y2="${y}" stroke="${s.hex}" stroke-width="2"/><circle cx="${a}" cy="${top+6}" r="7" fill="${s.hex}" stroke="#f3f1e7" stroke-width="2"/>`;
+  const lbl=narrow?['Mathe','PM','Inf','WR','Mkt'][i]:['Mathe 1','PM','Informatik','Wirtschaftsrecht','Marketing'][i];const left=i>=2;
+  o+=`<text x="${a+(left?-11:11)}" y="${top+10}" fill="#f3f1e7" font-size="12" font-weight="700" stroke="#111113" stroke-width="4" stroke-linejoin="round" paint-order="stroke" text-anchor="${left?'end':'start'}">${esc(lbl)}</text>`});
+ const t=todayS();const tx=x(t<T0?T0:t);
+ o+=`<path d="M${tx} ${y-4} l-7 -11 h14z" fill="#f5c84c"/><line x1="${tx}" y1="${y-4}" x2="${tx}" y2="${y+16}" stroke="#f5c84c" stroke-width="3"/>`;
+ o+=`<text x="${Math.min(W-30,Math.max(30,tx))}" y="${y-20}" fill="#f5c84c" font-size="12" font-weight="700" text-anchor="middle">${t<T0?'Start 15.12.':'heute'}</text>`;
+ svg.innerHTML=o}
+const ro=new ResizeObserver(drawTL);ro.observe(document.getElementById('tl'));
+
+/* ---------- Heute ---------- */
+let day=todayS();
+function items(dd){const p=plan(dd);const it=p.it.slice();
+ if(dd===todayS()&&dd<='2027-02-01'&&it.length&&!HOL[dd]){const w=weakest()[0];if(w)it.push({id:'wk',s:'m',t:'Schwachstelle laut Trainer: '+TRT[w.k][0]+' ('+Math.round(w.p*100)+' %). 10 Aufgaben dazu üben',l:'#training',l2:LS[TRT[w.k][1]]})}
+ return it}
+function renderDay(){
+ const p=plan(day),t=todayS();p.it=items(day);
+ document.getElementById('dtitle').textContent=(day===t?'Heute':fmt(day))+(p.title?': '+p.title:'');
+ document.getElementById('dmeta').textContent=fmt(day)+' · '+p.ph+(p.goal?' · Ziel '+p.goal+' Min.':'');
+ document.getElementById('today').hidden=day===t;
+ const box=document.getElementById('tasks');
+ if(!p.it.length){box.innerHTML='<p class="empty">Heute steht nichts an. Genieß den Tag.</p>'}
+ else box.innerHTML=p.it.map(x=>{const k=day+'_'+x.id,on=!!st.checks[k],s=x.s?SK[x.s]:null;
+  return `<label class="task${on?' done':''}"><input type="checkbox" class="chk" data-k="${k}"${on?' checked':''}><span><span class="tt">${esc(x.t)}</span><span class="tl2">${s?`<span class="pill" style="background:${s.hex}">${esc(s.n)}</span> `:''}${x.l?`<a href="${x.l}">${x.l==='#training'?'zum Trainer →':x.l.startsWith('#blatt')?'zum Übungsblatt →':x.l[0]==='#'?'öffnen →':'öffnen ↗'}</a>`:''}${x.l2?`<a href="${x.l2}">Lernseite ↗</a>`:''}</span></span></label>`}).join('');
+ const n=p.it.length,d=p.it.filter(x=>st.checks[day+'_'+x.id]).length;
+ document.getElementById('dcount').textContent=n?d+' von '+n+' erledigt':'';
+ document.getElementById('dbar').style.width=(n?d/n*100:0)+'%'}
+document.getElementById('tasks').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;
+ if(e.target.checked){st.checks[k]=true;write('checks/'+k,{v:true,at:Date.now()})}else{delete st.checks[k];write('checks/'+k,null)}
+ renderDay();if(e.target.checked){const p={it:items(day)};if(p.it.every(x=>st.checks[day+'_'+x.id]))toast('Tagesauftrag erledigt. Stark!')}});
+document.getElementById('prev').onclick=()=>{day=add(day,-1);renderDay()};
+document.getElementById('nextd').onclick=()=>{day=add(day,1);renderDay()};
+document.getElementById('today').onclick=()=>{day=todayS();renderDay()};
+
+/* ---------- Timer ---------- */
+const tsub=document.getElementById('tsub'),tbtn=document.getElementById('tbtn');
+const opts=SUBJ.map(s=>`<option value="${s.k}">${esc(s.n)}</option>`).join('');
+tsub.innerHTML=opts;
+function run(){return st.set.run||null}
+function mins(dd){const l=st.log[dd]||{};return Object.values(l).reduce((a,b)=>a+(+b||0),0)}
+function addMin(sub,m,dd=todayS()){const l={...(st.log[dd]||{})};l[sub]=Math.max(0,(l[sub]||0)+m);st.log[dd]=l;write('log/'+dd,l);renderTimer();renderCal()}
+tbtn.onclick=()=>{const r=run();
+ if(r){const m=Math.round((Date.now()-r.t)/6e4);st.set={...st.set,run:null};write('settings/main',st.set);if(m>0){addMin(r.s,m);toast(m+' Min. '+SK[r.s].n+' gespeichert')}else renderTimer()}
+ else{st.set={...st.set,run:{s:tsub.value,t:Date.now()}};write('settings/main',st.set);renderTimer()}};
+document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>addMin(tsub.value,+b.dataset.add));
+function renderTimer(){
+ const r=run(),g=plan(todayS()).goal||120,m=mins(todayS());
+ tbtn.textContent=r?'Stopp & speichern':'Start';tsub.disabled=!!r;if(r)tsub.value=r.s;
+ document.getElementById('rmin').textContent=m;document.getElementById('rgoal').textContent='von '+g+' Min.';
+ document.getElementById('ringc').setAttribute('stroke-dashoffset',402-402*Math.min(1,m/g));
+ const l=st.log[todayS()]||{};document.getElementById('tsplit').textContent=Object.entries(l).filter(e=>e[1]>0).map(e=>SK[e[0]]?SK[e[0]].n+' '+e[1]+' Min.':'').join(' · ')||'Heute noch keine Lernzeit erfasst.';
+ tick()}
+function tick(){const r=run(),c=document.getElementById('clock');if(!r){c.textContent='00:00';return}
+ const s=Math.floor((Date.now()-r.t)/1e3),h=Math.floor(s/3600),mm=Math.floor(s%3600/60),ss=s%60;
+ c.textContent=(h?h+':'+String(mm).padStart(2,'0'):String(mm).padStart(2,'0'))+':'+String(ss).padStart(2,'0');
+ const tm=Math.floor(s/60);if(tm>0&&tm%50===0&&ss<2&&lastBrk!==tm){lastBrk=tm;toast(tm+' Min. am Stück. Zeit für 5 bis 10 Min. Pause: aufstehen, trinken, Augen weg vom Bildschirm.')}}
+let lastBrk=0;
+setInterval(tick,1000);
+
+/* ---------- Kalender ---------- */
+function renderCal(){
+ const t=todayS();let start=add(T0,-((pd(T0).getDay()+6)%7));let h=['Mo','Di','Mi','Do','Fr','Sa','So'].map(x=>`<span class="h">${x}</span>`).join('');
+ const ex=SUBJ.map(s=>s.date);
+ for(let x=start;x<=T1;x=add(x,1)){const m=mins(x),g=plan(x).goal||120,r=m/g;
+  const bg=m<=0?'':r>=1?'#1d6a47':r>=.5?'#5fae86':'#b9dcc9';
+  h+=`<span class="${x===t?'today':''}${ex.includes(x)?' ex':''}" style="${bg?'background:'+bg+';color:'+(r>=.5?'#fff':'#17211d'):''}" title="${fmt(x)}: ${m} Min.">${pd(x).getDate()}</span>`}
+ document.getElementById('cal').innerHTML=h;
+ let s=0,x=t;if(!(mins(x)>0))x=add(x,-1);while(mins(x)>0){s++;x=add(x,-1)}
+ document.getElementById('streak').textContent=s?'Serie: '+s+(s===1?' Tag':' Tage'):''}
+
+/* ---------- Prüfungen ---------- */
+function renderExams(){const t=todayS();
+ document.getElementById('exams').innerHTML=SUBJ.map(s=>{const n=diff(t,s.date),past=n<0;
+  const time=s.k==='pm'&&st.set.pm?st.set.pm+' Uhr':s.time;
+  return `<div class="exam${past?' past':''}"><div class="d" style="color:${s.hex}">${fmt(s.date).slice(3)}<small>${fmt(s.date).slice(0,2)} · ${esc(time)}</small></div>
+  <div><h3>${esc(s.n)}</h3><div class="small">${esc(s.form)} · ${esc(s.prof)}</div><div class="small muted">${esc(s.room)}${s.note?' · '+esc(s.note):''}</div>
+  ${s.k==='pm'?`<div class="row small" style="margin-top:6px"><span class="muted">Meine Gruppe:</span><select id="pmg" aria-label="PM-Gruppe"><option value="">noch offen</option><option${st.set.pm==='16:00'?' selected':''}>16:00</option><option${st.set.pm==='17:30'?' selected':''}>17:30</option></select></div>`:''}</div>
+  <div class="left">${past?'vorbei':n===0?'heute':n}${!past&&n?'<small>Tage</small>':''}</div></div>`}).join('');
+ const g=document.getElementById('pmg');if(g)g.onchange=()=>{st.set={...st.set,pm:g.value};write('settings/main',st.set);renderExams()}}
+
+/* ---------- Fächer ---------- */
+function renderSubs(){
+ document.getElementById('subs').innerHTML=SUBJ.map(s=>{
+  const list=STAND.map((x,i)=>['st_'+s.k+'_'+i,x]).concat((s.topics||[]).map((x,i)=>['tp_'+s.k+'_'+i,x]));
+  const d=list.filter(x=>st.checks[x[0]]).length,p=Math.round(d/list.length*100);
+  const li=a=>a.map(x=>`<label class="li"><input type="checkbox" class="chk" data-k="${x[0]}"${st.checks[x[0]]?' checked':''}><span>${esc(x[1])}</span></label>`).join('');
+  return `<article class="card sub" style="--c:${s.hex}"><h3>${esc(s.n)}<span class="pct">${p} %</span></h3>
+  <div class="small muted" style="margin:4px 0 10px">Klausur ${fmt(s.date)} · noch ${Math.max(0,diff(todayS(),s.date))} Tage</div>
+  <div class="bar"><i style="width:${p}%"></i></div>
+  <div style="margin-top:10px">${li(list.slice(0,5))}</div>
+  ${s.topics?`<details><summary>Klausurthemen (${list.slice(5).filter(x=>st.checks[x[0]]).length}/${s.topics.length} sicher)</summary>${li(list.slice(5))}</details>`:''}
+  ${s.k==='m'?trainerBox():''}
+  <div class="links">${(s.k!=='m'&&!(s.pages&&s.pages.length)?'<span class="links"><a class="soon" aria-disabled="true">Lernseite folgt bald</a></span>':'')}${(s.pages||[]).concat([[kLbl(s.k),'#karten/'+s.k],['Übungsblatt mit Stift','#blatt/'+s.k],['Professor zum Hören (Audio)','professor.html#'+s.k]],s.links,s.more||[]).map(l=>`<a href="${l[1]}">${esc(l[0])}${l[1][0]==='#'?' →':' ↗'}</a>`).join('')}</div></article>`}).join('')}
+document.getElementById('subs').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;
+ if(e.target.checked){st.checks[k]=true;write('checks/'+k,{v:true,at:Date.now()})}else{delete st.checks[k];write('checks/'+k,null)}
+ const open=[...document.querySelectorAll('#subs details')].map(d=>d.open);renderSubs();document.querySelectorAll('#subs details').forEach((d,i)=>d.open=open[i])});
+
+/* ---------- Notizen ---------- */
+const nsub=document.getElementById('nsub');nsub.innerHTML='<option value="">Allgemein</option>'+opts;
+let nf='alle';
+function renderNotes(){
+ const fs=[['alle','Alle'],['','Allgemein']].concat(SUBJ.map(s=>[s.k,s.n]));
+ document.getElementById('nfilter').innerHTML=fs.map(f=>`<button type="button" data-f="${f[0]}" aria-pressed="${nf===f[0]}">${esc(f[1])}</button>`).join('');
+ const ns=Object.entries(st.notes).map(([id,n])=>({id,...n})).filter(n=>nf==='alle'||(n.s||'')===nf).sort((a,b)=>(a.done-b.done)||(b.at-a.at));
+ document.getElementById('notes').innerHTML=ns.length?ns.map(n=>{const s=SK[n.s];const dt=new Date(n.at||0);
+  return `<div class="note${n.done?' done':''}"><input type="checkbox" class="chk" data-n="${esc(n.id)}"${n.done?' checked':''} aria-label="Erledigt"><div style="flex:1"><p>${esc(n.t)}</p><div class="small muted">${s?`<span class="pill" style="background:${s.hex}">${esc(s.n)}</span> `:''}${dt.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})}, ${dt.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}</div></div><button class="x" data-del="${esc(n.id)}" aria-label="Löschen">×</button></div>`}).join(''):'<p class="empty">Noch keine Notizen. Schreib oben auf, was dir beim Lernen auffällt.</p>'}
+document.getElementById('nform').onsubmit=e=>{e.preventDefault();const t=document.getElementById('ntext').value.trim();if(!t)return;
+ const id='n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);const n={t,s:nsub.value,at:Date.now(),done:false};st.notes[id]=n;write('notes/'+id,n);document.getElementById('ntext').value='';renderNotes();toast('Notiz gespeichert')};
+document.getElementById('nfilter').onclick=e=>{const b=e.target.closest('[data-f]');if(b){nf=b.dataset.f;renderNotes()}};
+let undo=null;
+document.getElementById('notes').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const id=b.dataset.del;undo={id,n:st.notes[id]};delete st.notes[id];write('notes/'+id,null);renderNotes();toast('Notiz gelöscht · Rückgängig mit Strg+Z')});
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'&&undo&&document.activeElement.tagName!=='TEXTAREA'){st.notes[undo.id]=undo.n;write('notes/'+undo.id,undo.n);undo=null;renderNotes();toast('Wiederhergestellt')}});
+document.getElementById('notes').addEventListener('change',e=>{const id=e.target.dataset.n;if(!id||!st.notes[id])return;const n={...st.notes[id],done:e.target.checked};st.notes[id]=n;write('notes/'+id,n);renderNotes()});
+
+/* ---------- Klausurtrainer ---------- */
+const trf=document.getElementById('trf');
+function weakest(){const by=st.tr.by||{},bb=(window.UNI&&UNI.blattBy)?UNI.blattBy('m'):{};
+ return Object.keys(TRT).map(k=>{const v=by[k]||{},b=bb[k]||{},n1=v.p!=null?(v.n||0):0,n2=b.n||0,n=n1+n2;return n?{k,p:((n1?v.p*n1:0)+(n2?b.p*n2:0))/n,n}:null}).filter(x=>x&&x.n>=3&&x.p<.8).sort((a,b)=>a.p-b.p)}
+function trainerBox(){const by=st.tr.by||{},ex=(st.tr.S&&st.tr.S.exams)||[];
+ const rows=Object.keys(TRT).map(k=>{const v=by[k]||{},p=v.p;const col=p==null?'var(--line)':p>=.8?'#1d6a47':p>=.5?'#e0a12e':'#cf3553';
+  return `<div class="tb"><span>${esc(TRT[k][0])}</span><div class="bar"><i style="width:${p==null?0:Math.round(p*100)}%;background:${col}"></i></div><b>${p==null?'–':Math.round(p*100)+' %'}</b></div>`}).join('');
+ const w=weakest().slice(0,2),last=ex[ex.length-1];
+ return `<details open><summary>Klausurtrainer-Stand</summary><div class="tbars">${rows}</div>
+ ${last?`<div class="small muted" style="margin-top:6px">Letzte Probeklausur (${esc(last.d)}): ${esc(last.pts)} von ${esc(last.n)} Punkten in ${esc(last.min)} Min.</div>`:''}
+ ${w.length?`<div class="weak"><b>Als Nächstes üben:</b> ${w.map(x=>`${esc(TRT[x.k][0])} (${Math.round(x.p*100)} %, <a href="${LS[TRT[x.k][1]]}">Lernseite ${TRT[x.k][1].slice(1)} ↗</a>)`).join(' und ')}. <a href="#training">Zum Trainer →</a> · <a href="#tutor" data-ask="${esc('Frag mich zu „'+TRT[w[0].k][0]+'“ ab. Fang mit einer leichten Frage an.')}" data-askf="m" data-askm="abfragen">Mit dem Tutor üben →</a></div>`:`<div class="small muted" style="margin-top:6px">${Object.keys(by).some(k=>by[k]&&by[k].n)?'Keine Schwachstelle unter 80 %. Weiter so.':'Noch keine Ergebnisse. Rechne ein paar Aufgaben im Trainer, dann siehst du hier, wo du stehst.'}</div>`}</details>`}
+let trPin=null,trReady=false;
+const initTrainer=()=>{try{trf.contentWindow&&trf.contentWindow.postMessage({t:'m1quiz-init',S:st.tr.S},'*')}catch(e){}};
+const sendPin=()=>{if(trPin&&trReady){try{trf.contentWindow.postMessage({t:'m1quiz-pin',id:trPin},'*')}catch(e){}trPin=null}};
+trf.addEventListener('load',()=>{trReady=true;initTrainer();sendPin()});
+function trainerWarm(){if(!trf.getAttribute('src')){trf.loading='eager';trf.src='trainer.html'}}
+function trainerPin(id){trPin=id;if(location.hash!=='#training')location.hash='#training';else route();trainerWarm();sendPin()}
+addEventListener('message',e=>{const d=e.data;if(!d||d.t!=='m1quiz-res'||e.source!==trf.contentWindow||!window.UNI||!UNI.fehlerRes)return;
+ UNI.fehlerRes('tr',String(d.id),{s:'m',tp:(TRT[d.tp]||[d.tp||''])[0],ti:d.ti,via:d.ex?'probeklausur':'trainer'},+d.score||0)});
+let trT;
+addEventListener('message',e=>{const d=e.data;if(!d||d.t!=='m1quiz'||e.source!==trf.contentWindow)return;
+ const nx={S:{stats:d.S.stats||{},exams:d.S.exams||[]},by:d.by||{}};if(JSON.stringify(nx)===JSON.stringify(st.tr))return;
+ st.tr=nx;saveLocal();clearTimeout(trT);trT=setTimeout(()=>write('trainer/main',st.tr),2500);renderSubs();renderDay()});
+
+/* ---------- Toast ---------- */
+let tt;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
+
+/* ---------- Karteikarten (FSRS, ts-fsrs) ---------- */
+const KC=window.KARTEN||[],KI=Object.fromEntries(KC.map(c=>[c.id,c]));
+const KS=[['m','Mathe 1','#3b74e0'],['pm','PM','#e07a2e'],['inf','Informatik','#8a5ad8'],['wr','Wirtschaftsrecht','#cf3553'],['mk','Marketing','#14a08a'],['m2','Mathe 2','#6f8fd0']];
+const KSN=Object.fromEntries(KS.map(x=>[x[0],x]));
+const KSRC={T1:[LS.T1,'Lernseite Teil 1'],T2:[LS.T2,'Lernseite Teil 2'],T3:[LS.T3,'Lernseite Teil 3'],T4:[LS.T4,'Lernseite Teil 4'],T5:[LS.T5,'Lernseite Teil 5'],T6:[LS.T6,'Lernseite Teil 6'],PM:[A+'6aiD85PTgVaeP8ubmuUhyu','PM-Lernseite'],INF:[A+'RZqxhomfrPxNTCcbapyAL3','Informatik-Lernseite'],WR:[A+'RHRbpXgYa5YG4f2f3x6MJF','WR-Lernseite'],MK:[A+'BPFFPmcnDZwP8uVt1PrbC9','Marketing-Lernseite']};
+// Neue Karten kommen unter „Alle“ erst, wenn der Lernplan das Thema erreicht hat (im Fach-Filter jederzeit)
+const UNLOCK={T1:'2000-01-01',T2:'2026-12-22',T3:'2027-01-05',T4:'2027-01-12',INF:'2027-01-05',WR:'2027-01-05',MK:'2027-01-05',PM:'2027-01-05',T5:'2000-01-01',T6:'2000-01-01'};
+let KF=null;const kF=()=>KF||(window.FSRS?KF=FSRS.fsrs(FSRS.generatorParameters({request_retention:.9,maximum_interval:60,enable_fuzz:true})):null);
+const toCard=o=>{if(!o)return FSRS.createEmptyCard(new Date());const c={...o,due:new Date(o.due)};if(o.last_review)c.last_review=new Date(o.last_review);else delete c.last_review;return c};
+const fromCard=c=>({due:+c.due,stability:c.stability,difficulty:c.difficulty,elapsed_days:c.elapsed_days||0,scheduled_days:c.scheduled_days||0,reps:c.reps,lapses:c.lapses,learning_steps:c.learning_steps||0,state:c.state,last_review:c.last_review?+c.last_review:null});
+const eod=()=>{const d=new Date();d.setHours(23,59,59,999);return +d};
+let kf='alle',kcur=null,kshown=false;const kundo=[];
+const kIn=(c,f)=>f==='alle'?(c.s!=='m2'||!!st.set.kM2):c.s===f;
+const kLog=()=>st.cardlog[todayS()]||{n:0,nw:0,ok:0};
+const kBudget=()=>Math.max(0,(st.set.kNew??20)-(kLog().nw||0));
+/* Erst erklären, dann abfragen (13.12.): Mathe-Karten eines Themas kommen unter „Alle“ erst ab dem Lernplan-Tag des Themas
+   (oder wenn Emre die Erklärung vorgezogen hat, settings/main kExp). Neue Karten zeigen zuerst Erklärung + Antwort (localStorage unikintro). */
+const KX=window.KERKL||{SYM:[],T:{}};const kKey=c=>c.src+'|'+c.t;
+let KTD=null;function kTopDate(){if(KTD)return KTD;KTD={};for(let x='2026-12-15';x<='2027-01-21';x=add(x,1)){const p=plan(x);if(p.title&&!KTD[p.title])KTD[p.title]=x}
+ KTD['Mengen, Zahlbereiche, Potenz- und Logarithmenregeln']='2000-01-01';return KTD}
+function kOpen(c){if(c.s!=='m')return true;const x=KX.T[kKey(c)];if(!x||c.own)return true;if((st.set.kExp||{})[kKey(c)])return true;const d=kTopDate()[x.p];return !d||d<=todayS()}
+function kMarkExp(c){if(!c||c.s!=='m'||!KX.T[kKey(c)])return;const ex={...(st.set.kExp||{})};if(ex[kKey(c)])return;ex[kKey(c)]=Date.now();st.set={...st.set,kExp:ex};write('settings/main',st.set)}
+let KIN={};try{KIN=JSON.parse(localStorage.getItem('unikintro')||'{}')||{}}catch(e){}
+const kIntroSeen=id=>!!KIN[id];function kIntroSet(id){KIN[id]=Date.now();try{localStorage.setItem('unikintro',JSON.stringify(KIN))}catch(e){}}
+let kxOpen=false;const KMAC={'\\ca':'\\textcolor{##3b82f6}{\\boldsymbol{#1}}','\\cb':'\\textcolor{##f43f5e}{\\boldsymbol{#1}}','\\cc':'\\textcolor{##10b981}{\\boldsymbol{#1}}','\\cd':'\\textcolor{##f59e0b}{\\boldsymbol{#1}}'};
+function kSyms(c){const tx=(c.f||'')+' '+(c.b||'');return KX.SYM.filter(x=>x[0].test(tx))}
+function kExplHTML(c){const x=KX.T[kKey(c)],sy=kSyms(c);if(!x&&!sy.length)return '';
+ return `<div class="kexpl">${x?`<div class="klbl">In einfachen Worten, mit Beispiel</div><div>${kmd(x.e)}</div>`:''}${sy.length?`<div class="klbl">Zeichen auf dieser Karte</div><ul class="ksym">${sy.map(y=>`<li><span class="ks">${kmd('$'+y[1]+'$')}</span><span><b>${esc(y[2])}</b>: ${kmd(y[3])}</span></li>`).join('')}</ul>`:''}</div>`}
+function kNextTopic(){const seen=new Set();for(const c of KC){if(c.s!=='m'||st.cards[c.id]||kOpen(c))continue;const k=kKey(c);if(seen.has(k))continue;seen.add(k);return c}return null}
+function renderLex(){const el=document.getElementById('klexbox');if(!el)return;el.innerHTML=`<p class="small muted" style="margin:0 0 8px">Alle Zeichen aus den Mathe-Karten, jeweils mit einem Beispiel zum Nachrechnen.</p><ul class="ksym">${KX.SYM.map(y=>`<li><span class="ks">${kmd('$'+y[1]+'$')}</span><span><b>${esc(y[2])}</b>: ${kmd(y[3])}</span></li>`).join('')}</ul>`}
+function kNew(f){const t=todayS(),by={};
+ KC.forEach(c=>{if(st.cards[c.id]||!kIn(c,f))return;if(f==='alle'&&((UNLOCK[c.src]||'2000-01-01')>t||!kOpen(c)))return;(by[c.s]=by[c.s]||[]).push(c)});
+ // schon erklärte Karten zuerst (nach mind. 1 Min. Abstand), frisch erklärte zuletzt
+ const now=Date.now(),rk=c=>KIN[c.id]?(now-KIN[c.id]>6e4?0:2):1;Object.values(by).forEach(a=>a.sort((x,y)=>rk(x)-rk(y)));
+ const out=[],ks=KS.map(x=>x[0]).filter(k=>by[k]);let i=0;const b=kBudget();
+ while(out.length<b&&ks.some(k=>by[k].length)){const k=ks[i++%ks.length];if(by[k].length)out.push(by[k].shift())}
+ return out}
+function kDue(f){const now=Date.now(),e=eod(),L=[],R=[];
+ KC.forEach(c=>{const o=st.cards[c.id];if(!o||!kIn(c,f))return;if(f==='alle'&&!kOpen(c))return;if(o.state===2){if(o.due<=e)R.push(c)}else if(o.due<=now)L.push(c)});
+ const by=a=>a.sort((x,y)=>st.cards[x.id].due-st.cards[y.id].due);return{L:by(L),R:by(R)}}
+function kAhead(f){const lim=Date.now()+20*6e4;return KC.filter(c=>{const o=st.cards[c.id];return o&&o.state!==2&&o.state!==0&&kIn(c,f)&&o.due<=lim}).sort((x,y)=>st.cards[x.id].due-st.cards[y.id].due)}
+function kCounts(f){const d=kDue(f),n=kNew(f);return{n:n.length,l:d.L.length,r:d.R.length,d,nw:n}}
+function kPick(){const c=kCounts(kf);if(kcur&&KI[kcur]&&kIn(KI[kcur],kf)){const all=[...c.d.L,...c.d.R,...c.nw];if(all.some(x=>x.id===kcur))return KI[kcur]}
+ return c.d.L[0]||c.d.R[0]||c.nw[0]||kAhead(kf)[0]||null}
+/* Text mit $Mathe$, **fett**, `code` und Zeilenumbrüchen */
+function kmd(s){
+ return String(s).split(/(`[^`]*`)/).map(seg=>{if(/^`[^`]*`$/.test(seg))return '<code>'+esc(seg.slice(1,-1))+'</code>';
+  return seg.split(/(\$\$[\s\S]+?\$\$|\$[^$\n]+?\$)/).map(p=>{const disp=p.startsWith('$$')&&p.length>4,inl=!disp&&p.length>2&&p[0]==='$'&&p.endsWith('$');
+   if(disp||inl){const tex=(disp?p.slice(2,-2):p.slice(1,-1)).replace(/(\d),(\d)/g,'$1{,}$2');
+    if(window.katex){try{return katex.renderToString(tex,{displayMode:disp,throwOnError:false,macros:{...KMAC}})}catch(e){}}return '<span class="tex">'+esc(p.replace(/\\c[abcd]\{/g,'{'))+'</span>'}
+   return esc(p).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')}).join('')}).join('')}
+let kxLoad=null;function kKatex(){if(window.katex||kxLoad)return;const base='https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/';
+ const l=document.createElement('link');l.rel='stylesheet';l.href=base+'katex.min.css';document.head.appendChild(l);
+ kxLoad=document.createElement('script');kxLoad.src=base+'katex.min.js';kxLoad.onload=()=>{renderKarten();window.UNI&&UNI.onKatex&&UNI.onKatex()};document.head.appendChild(kxLoad)}
+function kIvl(due){const m=(due-Date.now())/6e4;if(m<60)return Math.max(1,Math.round(m))+' Min.';const h=m/60;if(h<24)return Math.round(h)+' Std.';const d=h/24;if(d<30)return Math.round(d)+(Math.round(d)===1?' Tag':' Tage');return (d/30).toFixed(1).replace('.',',')+' Mon.'}
+function renderKarten(){const box=document.getElementById('kbox');if(!box)return;
+ if(!kF()){box.innerHTML='<div class="kcard"><p class="empty">Karteikarten laden …</p></div>';return}
+ const fs=[['alle','Alle']].concat(KS.map(x=>[x[0],x[1]]));
+ document.getElementById('kfilter').innerHTML=fs.map(f=>{const c=kCounts(f[0]),n=c.l+c.r+c.n;return `<button type="button" data-kf="${f[0]}" aria-pressed="${kf===f[0]}">${esc(f[1])}${n?' · '+n:''}</button>`}).join('');
+ const lg=kLog();document.getElementById('kstat').textContent=lg.n?'Heute '+lg.n+(lg.n===1?' Karte':' Karten')+' wiederholt'+(lg.n?', '+Math.round((lg.ok||0)/lg.n*100)+' % gewusst':''):'Heute noch keine Karte wiederholt';
+ const c=kPick(),cn=kCounts(kf);
+ if(!c){const tot=KC.filter(x=>kIn(x,kf)).length,seen=KC.filter(x=>kIn(x,kf)&&st.cards[x.id]).length;
+  box.innerHTML=`<div class="kcard"><div class="kdone"><b>✓</b><h3 style="margin-top:12px">Für heute alles wiederholt</h3><p class="muted">${kBudget()===0?'Das Tageslimit für neue Karten ist erreicht. ':''}${seen} von ${tot} Karten ${kf==='alle'?'':'in '+esc(KSN[kf][1])+' '}hast du schon gelernt. Morgen kommen die nächsten dran.</p>${kf==='alle'&&KC.some(x=>!st.cards[x.id]&&kIn(x,'alle')&&(UNLOCK[x.src]||'')>todayS())&&kBudget()>0?'<p class="small muted">Weitere neue Karten schalten sich frei, sobald der Lernplan das Thema erreicht. Im Fach-Filter kannst du sie vorziehen.</p>':''}${kf==='alle'&&kNextTopic()?(()=>{const n=kNextTopic();return `<div style="text-align:left;margin-top:14px"><div class="klbl">Nächstes Thema laut Plan: ${esc(n.t)}</div>${kExplHTML(n)}<button class="btn sm kxbtn" data-kvor="${esc(n.id)}">Verstanden, Karten zu „${esc(n.t)}“ freischalten</button></div>`})():''}${kundo.length?'<button class="btn ghost sm" data-kundo>Letzte Bewertung rückgängig</button>':''}</div></div>`;kcur=null;return}
+ if(kcur!==c.id)kxOpen=false;kcur=c.id;const o=st.cards[c.id],s=KSN[c.s],src=KSRC[c.src];
+ const intro=(!o||o.state===0)&&!kIntroSeen(c.id)&&!kshown,ex=kExplHTML(c),tut=`<a href="#tutor" data-ask="${esc('Erklär mir die Begriffe und Zeichen in dieser Karteikarte in einfachen Worten, mit einem Zahlenbeispiel. Ich kenne sie noch nicht.\n\nFrage: '+c.f+'\n\nAntwort: '+c.b)}" data-askf="${c.s==='m2'?'m':c.s}">Tutor erklärt es dir →</a>`;
+ const tag=!o||o.state===0?'<span class="pill" style="background:var(--m)">neu</span>':o.state===2?'':'<span class="pill" style="background:#cf3553">lernen</span>';
+ let btns='';if(kshown){const r=kF().repeat(toCard(o),new Date());const lab=['Nochmal','Schwer','Gut','Leicht'];
+  btns=`<div class="kbtns">${[1,2,3,4].map(g=>`<button class="kb${g}" data-kr="${g}">${lab[g-1]}<small>${kIvl(+r[g].card.due)}</small></button>`).join('')}</div>`}
+ if(intro){box.innerHTML=`<article class="kcard" style="--c:${s[2]}"><div class="kmeta"><span class="pill" style="background:${s[2]}">${esc(s[1])}</span><span class="pill" style="background:var(--m)">neu</span><span>${esc(c.t)}</span><span class="cnt" title="neu · lernen · wiederholen"><span class="cn">${cn.n}</span> · <span class="cl">${cn.l}</span> · <span class="cr">${cn.r}</span></span></div>
+  <div class="kintro"><b>Neue Karte: erst verstehen, dann abfragen.</b> Lies die Erklärung und die Antwort in Ruhe. Die Karte kommt gleich noch einmal, dann ohne Antwort.</div>
+  <div class="kq">${kmd(c.f)}</div>${ex}
+  <div class="ka"><div class="klbl">Antwort</div>${kmd(c.b)}</div><div class="kref">${c.ref?'<span>'+esc(c.ref)+'</span>':''}${src?`<a href="${src[0]}">${esc(src[1])} ↗</a>`:''}${tut}</div>
+  <button class="btn kshow" data-kintro>Verstanden, später abfragen</button>
+  <div class="row small muted" style="justify-content:space-between;margin-top:12px"><span>Leertaste: weiter</span>${kundo.length?'<button class="btn ghost sm" data-kundo>Rückgängig</button>':''}</div></article>`;return}
+ box.innerHTML=`<article class="kcard" style="--c:${s[2]}"><div class="kmeta"><span class="pill" style="background:${s[2]}">${esc(s[1])}</span>${tag}<span>${esc(c.t)}</span>
+  <span class="cnt" title="neu · lernen · wiederholen"><span class="cn">${cn.n}</span> · <span class="cl">${cn.l}</span> · <span class="cr">${cn.r}</span></span></div>
+  <div class="kq">${kmd(c.f)}</div>
+  ${kshown?`<div class="ka">${kmd(c.b)}</div>${ex?`<details class="kxd"${o&&o.state===2&&!kxOpen?'':' open'}><summary class="small muted" style="cursor:pointer;margin-top:10px">In einfachen Worten und Zeichen erklärt</summary>${ex}</details>`:''}<div class="kref">${c.ref?'<span>'+esc(c.ref)+'</span>':''}${src?`<a href="${src[0]}">${esc(src[1])} ↗</a>`:''}${tut}</div>${btns}<div class="khow">Ehrlich bewerten: <b>Nochmal</b> = wusste ich nicht · <b>Schwer</b> = nur mit Mühe · <b>Gut</b> = sicher gewusst · <b>Leicht</b> = sofort da.</div>`:`${kxOpen?ex:''}<button class="btn kshow" data-kshow>Antwort zeigen</button>${!kxOpen?(ex?`<button class="btn ghost sm kxbtn" data-kx>Zeichen und Begriffe erklären</button>`:`<div class="kxbtn small">${tut.replace('Tutor erklärt es dir →','Begriffe unklar? Tutor erklärt sie dir →')}</div>`):''}<div class="khow">So geht's: Antwort erst selbst versuchen (laut oder auf Papier), dann aufdecken. Kennst du ein Zeichen nicht, lass es dir vorher erklären.</div>`}
+  <div class="row small muted" style="justify-content:space-between;margin-top:12px"><span>${kshown?'Tasten 1–4':'Leertaste: Antwort'}</span>${kundo.length?'<button class="btn ghost sm" data-kundo>Rückgängig</button>':''}</div></article>`}
+function kRate(g){const id=kcur;if(!id||!kshown||!kF())return;const t=todayS(),prev=st.cards[id]||null,pl=st.cardlog[t]||null;
+ const r=kF().next(toCard(prev),new Date(),g);st.cards[id]=fromCard(r.card);write('cards/'+id,st.cards[id]);
+ const L={n:0,nw:0,ok:0,...(pl||{})};L.n++;if(!prev||prev.state===0)L.nw++;if(g>1)L.ok++;st.cardlog[t]=L;write('cardlog/'+t,L);
+ if(window.UNI&&UNI.fehlerRes){const c=KI[id];if(g===1)UNI.fehlerRes('karte',id,{s:c.s,tp:c.t,ti:c.f,via:'karten'},0);else if(g>=3)UNI.fehlerRes('karte',id,{},1)}
+ kundo.push({id,prev,pl,t});if(kundo.length>20)kundo.shift();kshown=false;kcur=null;renderKarten();renderKHeute();renderKStats()}
+function kUndo(){const u=kundo.pop();if(!u)return;if(u.prev){st.cards[u.id]=u.prev;write('cards/'+u.id,u.prev)}else{delete st.cards[u.id];write('cards/'+u.id,null)}
+ if(u.pl){st.cardlog[u.t]=u.pl;write('cardlog/'+u.t,u.pl)}else{delete st.cardlog[u.t];write('cardlog/'+u.t,null)}
+ kcur=u.id;kshown=true;renderKarten();renderKHeute();renderKStats();toast('Bewertung zurückgenommen')}
+function renderKStats(){const el=document.getElementById('kstats');if(!el)return;const e=eod();
+ const rows=KS.map(([k,n,hex])=>{const cs=KC.filter(c=>c.s===k);let nw=0,ln=0,rv=0,sure=0,due=0;
+  cs.forEach(c=>{const o=st.cards[c.id];if(!o||o.state===0){nw++;return}if(o.state===2){rv++;if(o.stability>=21)sure++;if(o.due<=e)due++}else{ln++;due++}});
+  return `<tr><td><span class="pill" style="background:${hex}">${esc(n)}</span></td><td>${cs.length}</td><td>${nw}</td><td>${ln}</td><td>${rv}</td><td>${sure}</td><td><b>${due}</b></td></tr>`}).join('');
+ el.innerHTML=`<table class="ktab"><thead><tr><th>Fach</th><th>Karten</th><th>Neu</th><th>Lernen</th><th>Gelernt</th><th>Sicher</th><th>Fällig</th></tr></thead><tbody>${rows}</tbody></table>
+ <p class="khint">„Sicher“ heißt: Das Gedächtnis hält laut FSRS mindestens drei Wochen. Fällig zählt Wiederholungen bis heute Abend, ohne neue Karten.</p>`;
+ const sn=document.getElementById('knew');if(sn&&document.activeElement!==sn)sn.value=String(st.set.kNew??20);
+ const m2=document.getElementById('km2');if(m2)m2.checked=!!st.set.kM2}
+function renderKHeute(){const el=document.getElementById('kheute');if(!el)return;if(!kF()){el.hidden=true;return}el.hidden=false;
+ const c=kCounts('alle'),n=c.l+c.r+c.n,lg=kLog();
+ el.innerHTML=`<h2>Karteikarten</h2><div class="kh"><div class="n">${n}<small>heute fällig</small></div><a class="btn" href="#karten" style="display:inline-flex;align-items:center;text-decoration:none">${n?'Jetzt lernen →':'Zu den Karten →'}</a></div>
+ <div class="small muted" style="margin-top:8px">${n?`${c.r+c.l} Wiederholungen · ${c.n} neue Karten`:'Alles wiederholt'}${lg.n?' · heute schon '+lg.n+' gelernt':''}</div>`}
+document.getElementById('kfilter').onclick=e=>{const b=e.target.closest('[data-kf]');if(!b)return;kf=b.dataset.kf;kshown=false;kcur=null;renderKarten()};
+function kIntroDone(){const c=KI[kcur];if(!c)return;kIntroSet(c.id);kMarkExp(c);kcur=null;kshown=false;renderKarten();renderKHeute()}
+document.getElementById('kbox').addEventListener('click',e=>{if(e.target.closest('[data-kshow]')){kshown=true;renderKarten();return}
+ if(e.target.closest('[data-kintro]')){kIntroDone();return}if(e.target.closest('[data-kx]')){kxOpen=true;const c=KI[kcur];if(c)kMarkExp(c);renderKarten();return}
+ const kv=e.target.closest('[data-kvor]');if(kv){kMarkExp(KI[kv.dataset.kvor]);toast('Thema freigeschaltet');renderKarten();renderKHeute();return}
+ const r=e.target.closest('[data-kr]');if(r){kRate(+r.dataset.kr);return}if(e.target.closest('[data-kundo]'))kUndo()});
+document.getElementById('knew').onchange=e=>{st.set={...st.set,kNew:+e.target.value};write('settings/main',st.set);renderKarten();renderKHeute()};
+document.getElementById('km2').onchange=e=>{st.set={...st.set,kM2:e.target.checked};write('settings/main',st.set);renderKarten();renderKHeute();renderKStats()};
+addEventListener('keydown',e=>{if(!document.getElementById('v-karten').classList.contains('on'))return;const tg=document.activeElement&&document.activeElement.tagName;if(/INPUT|TEXTAREA|SELECT/.test(tg)||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(!kshown&&(e.key===' '||e.key==='Enter')&&kcur&&document.querySelector('#kbox [data-kintro]')){e.preventDefault();kIntroDone()}
+ else if(!kshown&&(e.key===' '||e.key==='Enter')&&kcur){e.preventDefault();kshown=true;renderKarten()}
+ else if(kshown&&/^[1-4]$/.test(e.key)){e.preventDefault();kRate(+e.key)}});
+setInterval(()=>{if(document.getElementById('v-karten').classList.contains('on')&&!kcur)renderKarten();renderKHeute()},60000);
+function allK(){renderKarten();renderKHeute();renderKStats()}
+function kLbl(k){const c=kF()?kCounts(k):null;return 'Karteikarten'+(c&&c.l+c.r+c.n?' ('+(c.l+c.r+c.n)+' fällig)':'')}
+function all(){hero();renderDay();renderTimer();renderCal();renderExams();renderSubs();renderNotes();allK();window.UNI&&UNI.onFehlerSync&&UNI.onFehlerSync();window.UNI&&(UNI.onAll||[]).forEach(f=>{try{f()}catch(e){}})}
+/* Brücke für tutor.js */
+window.UNI={st,write,all,initTrainer,SUBJ,TRT,LS,todayS,fmt,diff,toast,kKatex,plan,mins,add,pd,ds,SK,onBlattRated:()=>{renderSubs();renderDay();UNI.renderDash&&UNI.renderDash()},planToday:()=>plan(todayS()),
+ kmd,KC,KI,kCounts,allK,weakest,trainerPin,trainerWarm,pendingN:()=>Object.keys(pend).length,items,renderDay,
+ timerStop:()=>{const r=run();if(!r)return 0;const m=Math.round((Date.now()-r.t)/6e4);st.set={...st.set,run:null};write('settings/main',st.set);if(m>0){addMin(r.s,m);toast(m+' Min. '+SK[r.s].n+' gespeichert')}else renderTimer();return m},
+ timerTo:s=>{const r=run();if(r&&r.s===s)return;if(r){const m=Math.round((Date.now()-r.t)/6e4);if(m>0)addMin(r.s,m)}st.set={...st.set,run:{s,t:Date.now()}};write('settings/main',st.set);renderTimer()},
+ addNote:(t,s)=>{const id='n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);const n={t,s:s||'',at:Date.now(),done:false};st.notes[id]=n;write('notes/'+id,n);renderNotes()}};
+{const ab=document.querySelector('.appbar');new ResizeObserver(()=>document.documentElement.style.setProperty('--abh',ab.offsetHeight+'px')).observe(ab)}
+route();all();syncMsg('Lokal gespeichert');
+let lastDay=todayS();setInterval(()=>{if(todayS()!==lastDay){if(day===lastDay)day=todayS();lastDay=todayS();all()}},60000);
+
+/* ---------- Synchronisierung ---------- */
+(async()=>{
+ try{db=await claude.use('db')}catch(e){db=null}
+ if(!db){syncMsg('Nur auf diesem Gerät gespeichert');return}
+ flushPend();netMsg();
+ syncMsg('Verbinde …');const timer=setTimeout(()=>syncMsg('Synchronisierung noch nicht erreichbar'),10000);
+ const coll=(name,apply)=>db.collection(name).onSnapshot(sn=>{if(!sn.metadata.fromCache){clearTimeout(timer);syncMsg('Synchronisiert ✓')}
+   const o={};sn.docs.forEach(d=>{o[d.id]=d.data()});apply(o,sn.metadata.fromCache);saveLocal();all()},e=>{clearTimeout(timer);syncMsg('Synchronisierung unterbrochen, lokal gesichert')});
+ let first={};
+ const merge=(key,o,cache,conv)=>{ // beim ersten echten Abruf lokale, noch nicht hochgeladene Einträge nachreichen
+  if(!cache&&!first[key]){first[key]=1;Object.keys(st[key]).forEach(k=>{if(!(k in o)){const v=st[key][k];o[k]=conv?conv(v,true):v;write(key==='checks'?'checks/'+k:key+'/'+k,key==='checks'?{v:true,at:Date.now()}:v)}})}
+  st[key]=conv?Object.fromEntries(Object.entries(o).map(([k,v])=>[k,conv(v)])):o};
+ coll('checks',(o,c)=>merge('checks',o,c,v=>v===true?true:!!(v&&v.v)));
+ coll('log',(o,c)=>merge('log',o,c,v=>({...v})));
+ coll('notes',(o,c)=>merge('notes',o,c,v=>({...v})));
+ coll('cards',(o,c)=>merge('cards',o,c,v=>({...v})));
+ coll('cardlog',(o,c)=>merge('cardlog',o,c,v=>({...v})));
+ coll('blatt',(o,c)=>{merge('blatt',o,c,v=>({...v}));window.UNI&&UNI.onBlattSync&&UNI.onBlattSync()});
+ coll('fehler',(o,c)=>merge('fehler',o,c,v=>({...v})));
+ coll('lp',(o,c)=>merge('lp',o,c,v=>({...v})));
+ coll('sitzung',(o,c)=>merge('sitzung',o,c,v=>({...v})));
+ coll('probe',(o,c)=>{merge('probe',o,c,v=>({...v}));window.UNI&&UNI.onProbeSync&&UNI.onProbeSync()});
+ db.doc('trainer/main').onSnapshot(sn=>{if(sn.exists){const d=sn.data();const n=JSON.parse(JSON.stringify(d));if(JSON.stringify(n)!==JSON.stringify(st.tr)){st.tr=n;saveLocal();renderSubs();renderDay();initTrainer()}}else if(!sn.metadata.fromCache&&Object.keys(st.tr.S.stats||{}).length)write('trainer/main',st.tr)},()=>{});
+ db.collection('tutor').onSnapshot(sn=>{if(sn.metadata.fromCache)return;const o={};sn.docs.forEach(d=>{o[d.id]=d.data()});window.UNI&&UNI.onTutorSync&&UNI.onTutorSync(o)},()=>{});
+ db.doc('settings/main').onSnapshot(sn=>{if(sn.exists){st.set={...sn.data()};saveLocal();all()}},()=>{});
+})();
+
+/* ---------- Farbschema (pro Gerät) ---------- */
+{const TH=[['system','System','<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>'],['light','Hell','<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>'],['dark','Dunkel','<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>']];
+ const b=document.getElementById('theme');let cur=localStorage.getItem('unitheme')||'system';
+ const ap=()=>{const t=TH.find(x=>x[0]===cur)||TH[0];if(cur==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=cur;b.innerHTML=t[2];b.title='Farbschema: '+t[1]+' (klicken zum Wechseln)';try{const f=document.getElementById('trf');f&&f.contentWindow&&f.contentWindow.postMessage({t:'unitheme',v:cur},'*')}catch(e){}};
+ b.onclick=()=>{cur=TH[(TH.findIndex(x=>x[0]===cur)+1)%3][0];try{localStorage.setItem('unitheme',cur)}catch(e){}ap();toast('Farbschema: '+TH.find(x=>x[0]===cur)[1])};ap()}
+
+/* ---------- Desktop-Installation ---------- */
+(async()=>{try{const dk=await claude.use('desktop');if(!dk||!dk.install)return;const s=await dk.install.state();const b=document.getElementById('install');
+ if(s==='available'){b.hidden=false;b.onclick=()=>dk.install.request().catch(()=>{})}
+ else if(s==='installed'&&dk.install.open){b.hidden=false;b.textContent='In App öffnen';b.onclick=()=>dk.install.open()}}catch(e){}})();
+}
+</script>
+<script src="tutor.js"></script>
+<script src="mathe-gen.js"></script>
+<script src="blatt-aufgaben.js"></script>
+<script src="blatt.js"></script>
+<script src="minifragen.js"></script>
+<script src="fehler.js"></script>
+<script src="extra.js"></script>
+<script src="probe-data.js"></script><script src="probe.js"></script>
+<script src="lernvideos.js"></script><script src="lernen-gen.js"></script><script src="lernen.js"></script>
+<script src="tipps.js"></script>
+<script src="stundenplan.js"></script>
+<script src="shorts-clips.js"></script><script src="shorts.js"></script>
+<script>
+if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(r=>{
+ r.addEventListener('updatefound',()=>{const w=r.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller){window.UNI&&UNI.toast&&UNI.toast('Neue Version geladen, gilt ab dem nächsten Öffnen')}})})}).catch(()=>{})})}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+</script>
+</body>
+</html>

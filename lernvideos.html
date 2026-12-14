@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lernvideos je Thema</title>
+<meta name="claude:search" content="Videothek mit kurzen deutschen Erklärvideos zu jedem Klausurthema von fünf Fächern: Mathe, Produktionsmanagement, Informatik, Wirtschaftsrecht und Marketing. Pro Thema eine Karte mit eigenen Animationen zum direkten Abspielen und geprüften YouTube-Links mit Kanal und Länge, abhakbar als gesehen. Fach-Reiter oben, Themen in Lernplan-Reihenfolge.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fafafa,#09090b);--card:light-dark(#fff,#18181b);--ink:light-dark(#18181b,#fafafa);--mute:light-dark(#71717a,#a1a1aa);--line:light-dark(#e4e4e7,#27272a);--ok:#16a34a;--acc:#3b74e0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 max(4vw,16px)}
+header{background:var(--acc);color:#fff;padding:18px 0 22px;transition:background .2s}
+header a.back{color:#fff;text-decoration:none;font-weight:600;font-size:14px;opacity:.9}
+h1{font-size:clamp(28px,4.5vw,42px);line-height:1.05;margin:10px 0 6px;letter-spacing:-.02em}
+header p{margin:0;max-width:680px;opacity:.92}
+nav{position:sticky;top:0;z-index:3;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:6px;overflow-x:auto;padding-block:8px}
+nav a{flex:none;white-space:nowrap;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;min-height:40px;display:inline-flex;align-items:center;gap:6px}
+nav a.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sum{color:var(--mute);font-size:14px;margin:16px 0 4px}
+.bar{height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin-bottom:12px}.bar i{display:block;height:100%;background:var(--ok)}
+.topic{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+.topic h2{font-size:18px;margin:0 0 10px;line-height:1.25}
+.topic h2 small{display:block;font-size:13px;font-weight:500;color:var(--mute);margin-top:2px}
+.v{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:10px 0}
+.v:first-of-type{border-top:0}
+.v .play{flex:none;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;background:#e11d1d;color:#fff;text-decoration:none;font-size:15px}
+.v.own .play{background:var(--acc)}
+.v .tx{flex:1}
+.v .tx a{font-weight:600;text-decoration:none}
+.v .tx a:hover{text-decoration:underline}
+.v .meta{font-size:13px;color:var(--mute)}
+.v button{flex:none;border:1px solid var(--line);background:none;border-radius:999px;min-height:40px;padding:0 12px;font-size:13px;font-weight:600}
+.v button.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.vid{margin:4px 0 8px}
+.vid video{width:100%;max-width:640px;aspect-ratio:16/9;border-radius:10px;background:#0f1117;display:block}
+.foot{color:var(--mute);font-size:13px;margin:18px 0 40px}
+</style>
+<link rel="stylesheet" href="design2.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<header><div class="wrap">
+<a class="back" href="index.html#faecher">← Zurück zur Uni-App</a>
+<h1>Lernvideos je Thema</h1>
+<p>Kurze deutsche Erklärvideos zu jedem Klausurthema, meist 2 bis 10 Minuten. Eigene Animationen spielen hier direkt, YouTube-Videos öffnen sich in einem neuen Tab. Tipp: erst das Video, dann sofort selbst eine Aufgabe rechnen.</p>
+</div></header>
+<nav><div class="wrap" id="tabs"></div></nav>
+<main class="wrap" id="list"></main>
+<p class="wrap foot">Ausgewählt am 13.12.2026 nach Passung zum Vorlesungsstoff, Länge und Verständlichkeit (u. a. Daniel Jung, simpleclub, MathemaTrick, Studyflix, Die Merkhilfe). Alle Links wurden einzeln geprüft. Eigene Animationen: Manim, ohne Ton.</p>
+<script src="lernvideos.js"></script>
+<script>
+{
+const L=window.LVID,K=['m','pm','inf','wr','mk'];
+const HEX={m:'#3b74e0',pm:'#c2611b',inf:'#7c4dcc',wr:'#cf3553',mk:'#0f8a77'};
+let seen={};try{seen=JSON.parse(localStorage.getItem('lernVideos')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('lernVideos',JSON.stringify(seen))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cur=()=>{const h=location.hash.slice(1);return K.includes(h)?h:'m'};
+const ids=k=>[...new Set(L[k].flatMap(t=>t[1].map(v=>v[0])))];
+function row(v){const own=v[0].startsWith('own:'),f=v[0].slice(4),on=seen[v[0]];
+ const meta=`${esc(v[2])} · ${esc(v[3])} Min.`;
+ if(own)return `<div class="v own"><span class="play" aria-hidden="true">▶</span><div class="tx"><b>${esc(v[1])}</b><div class="meta">${meta}</div></div><button data-id="${esc(v[0])}" class="${on?'on':''}">${on?'Gesehen ✓':'Gesehen?'}</button></div><div class="vid"><video controls preload="none" playsinline src="${esc(f)}#t=0.1" data-id="${esc(v[0])}"></video></div>`;
+ const u='https://www.youtube.com/watch?v='+encodeURIComponent(v[0]);
+ return `<div class="v"><a class="play" href="${u}" target="_blank" rel="noopener" aria-label="Auf YouTube ansehen">▶</a><div class="tx"><a href="${u}" target="_blank" rel="noopener" data-open="${esc(v[0])}">${esc(v[1])} ↗</a><div class="meta">${meta}</div></div><button data-id="${esc(v[0])}" class="${on?'on':''}">${on?'Gesehen ✓':'Gesehen?'}</button></div>`}
+function draw(){const k=cur();document.querySelector('header').style.background=HEX[k];
+ document.getElementById('tabs').innerHTML=K.map(x=>{const a=ids(x),n=a.filter(i=>seen[i]).length;return `<a href="#${x}" class="${x===k?'on':''}">${esc(L.N[x])} <span style="opacity:.7">${n}/${a.length}</span></a>`}).join('');
+ const a=ids(k),n=a.filter(i=>seen[i]).length;
+ document.getElementById('list').innerHTML=`<p class="sum">${L[k].length} Themen · ${a.length} Videos · ${n} gesehen</p><div class="bar"><i style="width:${a.length?Math.round(n/a.length*100):0}%"></i></div>`+
+  L[k].map((t,i)=>`<section class="topic"><h2>${esc(t[0])}<small>${k==='m'?'Lernplan-Thema '+(i+1):'Lektion '+(i+1)}</small></h2>${t[1].map(row).join('')}</section>`).join('')}
+document.getElementById('list').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;const id=b.dataset.id;seen[id]?delete seen[id]:seen[id]=1;save();draw()});
+document.getElementById('list').addEventListener('ended',e=>{const id=e.target.dataset&&e.target.dataset.id;if(id){seen[id]=1;save();draw()}},true);
+addEventListener('hashchange',()=>{draw();scrollTo(0,0)});
+draw();
+}
+</script>
+</body>
+</html>

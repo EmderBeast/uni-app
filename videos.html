@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mathe-Erklärvideos</title>
+<meta name="claude:search" content="Sammlung kurzer animierter Mathe-Erklärvideos ohne Ton mit deutschen Einblendungen, im Stil animierter Mathe-Visualisierungen. Man schaut je ein Video zu Umkehrfunktion, komplexen Zahlen, Vektorprodukten, Grenzwerten, Ableitung, Kurvendiskussion, Taylor-Polynomen, Integral, Matrizen und Gauß-Verfahren und liest die Merksätze darunter. Tafelgrüner Kopf, Videokarten in Lernplan-Reihenfolge.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f7f3,#0e1613);--card:light-dark(#ffffff,#16211d);--ink:light-dark(#17211d,#e9efe9);--mute:light-dark(#5c6b64,#9fb0a7);
+--line:light-dark(#e3e6df,#26352f);--board:#1d4434;--board2:#173729;--chalk:#f3f1e7;--yel:#f5c84c;--m:#3b74e0;--ok:#1f9d55}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Lexend,system-ui,sans-serif;line-height:1.15;margin:0;text-wrap:balance}
+a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px)}
+.board{background:radial-gradient(120% 90% at 20% 0%,#245641 0%,var(--board) 45%,var(--board2) 100%);color:var(--chalk);padding:18px 0 24px}
+.board a.back{text-decoration:none;font-weight:600;font-size:14px;opacity:.85}
+.board h1{font-size:clamp(26px,4vw,38px);margin-top:10px}
+.board p{margin:6px 0 0;opacity:.9;max-width:720px}
+nav.toc{position:sticky;top:0;z-index:4;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:8px;padding-bottom:8px}
+nav.toc a{white-space:nowrap;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600}
+nav.toc a.seen{border-color:var(--ok)}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:20px 0;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;scroll-margin-top:64px}
+@media(max-width:760px){section{grid-template-columns:minmax(0,1fr)}}
+video{width:100%;aspect-ratio:16/9;background:#0f1117;border-radius:10px;display:block}
+.kick{font-size:13px;font-weight:700;color:var(--m)}
+h2{font-size:21px;margin:2px 0 8px}
+ul{margin:6px 0 12px;padding-left:20px}
+.merke{background:light-dark(#fff8df,#2a2614);border-left:4px solid var(--yel);border-radius:8px;padding:8px 12px;font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.row a,.row button{border:1px solid var(--line);background:none;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.row button.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.foot{color:var(--mute);font-size:14px;margin:10px 0 40px}
+/* Handy: kein seitliches Wackeln (12.12.) */
+html,body{overflow-x:hidden}
+@supports(overflow:clip){html,body{overflow-x:clip}}
+body{overscroll-behavior-x:none}
+img,video,iframe{max-width:100%}
+.katex-display{overflow-x:auto;overflow-y:hidden;max-width:100%}
+pre{overflow-x:auto}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="design2.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<header class="board"><div class="wrap">
+<a class="back" href="index.html#faecher">← Zurück zur Uni-App</a>
+<h1>Mathe-Erklärvideos</h1>
+<p>Zehn kurze Animationen (je 1 bis 2 Minuten, ohne Ton), die zeigen, was hinter der Formel steckt. Reihenfolge wie im Lernplan. Tipp: erst das Video, dann die passende Lernseite. Passende YouTube-Videos je Thema: <a href="lernvideos.html#m" style="color:inherit;font-weight:700">Lernvideos je Thema</a>.</p>
+</div></header>
+<nav class="toc"><div class="wrap" id="toc"></div></nav>
+<main class="wrap" id="list"></main>
+<p class="wrap foot">Erstellt mit Manim (Python). Die Videos liegen auch in D:\2nd Brain\Uni\WS26-27\Mathe\Erklärvideos.</p>
+<script>
+{
+const LS={T1:'https://claude.ai/artifact/DEkjoJza5P8kf74ETttTcY',T2:'https://claude.ai/artifact/BhmQjuQbA2GXyfJespUzTs',T3:'https://claude.ai/artifact/TmDC5VpVAJ21wiv6dtBYeg',T4:'https://claude.ai/artifact/KW168haZVVD9xMMfFsC3FK'};
+const V=[
+{id:'umkehr',f:'07_Umkehrfunktion_Spiegelung.mp4',t:'Umkehrfunktion: Spiegelung an y = x',wk:'Woche 1 (15.–21.12.)',ls:['Lernseite Teil 1',LS.T1],
+ see:['eˣ ist streng monoton, jedes y kommt genau einmal vor','x und y tauschen = an y = x spiegeln, aus eˣ wird ln x','x² auf ganz ℝ ist nicht umkehrbar, erst mit x ≥ 0 (dann √x)'],
+ m:'f umkehrbar ⇔ streng monoton. D(f⁻¹) = W(f), W(f⁻¹) = D(f).'},
+{id:'komplex',f:'01_Komplexe-Zahlen_Drehstreckung.mp4',t:'Komplexe Zahlen: Multiplizieren = Drehen und Strecken',wk:'Woche 1 (15.–21.12.)',ls:['Lernseite Teil 1',LS.T1],
+ see:['Mal i dreht um 90°, darum i² = −1','(2+i)(1+i): Winkel addieren sich, Längen multiplizieren sich','Die ganze Ebene dreht und streckt sich'],
+ m:'z·w = r₁r₂·e^{i(φ₁+φ₂)}: Beträge mal, Winkel plus.'},
+{id:'vektoren',f:'08_Skalarprodukt_Kreuzprodukt.mp4',t:'Skalarprodukt und Kreuzprodukt geometrisch',wk:'Woche 2 (22.–28.12.)',ls:['Lernseite Teil 2',LS.T2],
+ see:['Skalarprodukt = Schatten von b auf a mal |a|','Senkrecht: a · b = 0, stumpfer Winkel: a · b < 0','|a × b| = Fläche des Parallelogramms, a × b steht senkrecht auf beiden'],
+ m:'a · b = |a||b| cos φ (Zahl). a × b ist ein Vektor ⊥ a, b mit Länge = Parallelogrammfläche.'},
+{id:'grenzwert',f:'02_Grenzwert_Epsilon-Schlauch.mp4',t:'Grenzwert einer Folge: der ε-Schlauch',wk:'Woche 2 (22.–28.12.)',ls:['Lernseite Teil 2',LS.T2],
+ see:['Folge 1 + (−1)ⁿ/n springt um die 1','Schlauch der Breite ε, ab Glied N liegt alles drin','Schmalerer Schlauch → größeres N, aber es gibt immer eins'],
+ m:'Grenzwert a: Für jedes ε > 0 gibt es ein N mit |aₙ − a| < ε für alle n ≥ N.'},
+{id:'ableitung',f:'03_Ableitung_Tangente.mp4',t:'Ableitung: aus der Sekante wird die Tangente',wk:'Woche 3 (29.12.–4.1.)',ls:['Lernseite Teil 2',LS.T2],
+ see:['Sekantensteigung Δy/Δx live für h → 0','Bei h ≈ 0 ist die Steigung f′(1,5) = 1,2','Tangente wandert, ihre Steigung zeichnet f′(x) = 0,8x'],
+ m:'f′(x₀) = lim (f(x₀+h) − f(x₀))/h = Steigung der Tangente.'},
+{id:'kurvendiskussion',f:'09_Kurvendiskussion_f-f1-f2.mp4',t:'Kurvendiskussion: f, f′ und f″ zusammen lesen',wk:'Woche 3 (29.12.–4.1.)',ls:['Lernseite Teil 2',LS.T2],
+ see:['Tangente wandert, f′ zeichnet ihre Steigung mit','f′ = 0 mit Vorzeichenwechsel: Hoch- bzw. Tiefpunkt','f″ = 0 mit Vorzeichenwechsel: Wendepunkt, dort ist f′ extremal'],
+ m:'f′(x₀) = 0 und f″(x₀) < 0 → Hochpunkt, f″(x₀) > 0 → Tiefpunkt. Wendepunkt: f″ = 0, f‴ ≠ 0.'},
+{id:'taylor',f:'04_Taylor-Polynome.mp4',t:'Taylor-Polynome: eine Kurve nachbauen',wk:'Woche 3 (29.12.–4.1.)',ls:['Lernseite Teil 2',LS.T2],
+ see:['cos x wird durch T₀, T₂, T₄ … T₁₆ angenähert','Jeder Term passt eine weitere Ableitung an','Nahe x₀ reicht oft T₂'],
+ m:'Koeffizient von (x−x₀)^k ist f^(k)(x₀)/k!. Gut nahe x₀, weiter weg ungenau.'},
+{id:'integral',f:'05_Integral_Flaeche.mp4',t:'Integral: Fläche aus dünnen Streifen',wk:'Woche 4 (5.–11.1.)',ls:['Lernseite Teil 3',LS.T3],
+ see:['Rechtecke mit Δx = 1 bis 0,04, Summe nähert sich 8,700','Rechte Grenze wandert, Fläche wächst um f(x)·dx','Darum gilt F′ = f (Hauptsatz)'],
+ m:'∫ₐᵇ f(x) dx = F(b) − F(a) mit F′ = f. Fläche unter der x-Achse zählt negativ.'},
+{id:'matrix',f:'06_Matrix_lineare-Abbildung.mp4',t:'Matrix als Abbildung: Determinante und Rang',wk:'12.–21.1. (Lineare Algebra)',ls:['Lernseite Teil 4',LS.T4],
+ see:['Spalten von A = wohin e₁ und e₂ wandern','det A = 3: Einheitsquadrat bekommt Fläche 3','det A = 0: Ebene wird auf eine Gerade gequetscht, Rang 1'],
+ m:'|det A| = Flächenfaktor. det A = 0 ⇔ Rang < n ⇔ nicht invertierbar.'},
+{id:'gauss',f:'10_Gauss-Verfahren.mp4',t:'Gauß-Verfahren: Zeilen umformen bis zur Stufenform',wk:'12.–21.1. (Lineare Algebra)',ls:['Lernseite Teil 4',LS.T4],
+ see:['LGS als erweiterte Matrix schreiben','Unter der Diagonale Nullen erzeugen, dann rückwärts einsetzen','Nullzeile 0 = 0: freier Parameter, 0 = c ≠ 0: keine Lösung'],
+ m:'Rang(A) = Rang(A|b) = n: genau eine Lösung; < n: unendlich viele; Rang(A) < Rang(A|b): keine.'}
+];
+let seen={};try{seen=JSON.parse(localStorage.getItem('matheVideos')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('matheVideos',JSON.stringify(seen))}catch(e){}};
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const draw=()=>{
+ document.getElementById('toc').innerHTML=V.map((v,i)=>`<a href="#${v.id}" class="${seen[v.id]?'seen':''}">${i+1}. ${esc(v.t.split(':')[0])}${seen[v.id]?' ✓':''}</a>`).join('');
+ V.forEach(v=>{const b=document.querySelector(`button[data-id="${v.id}"]`);if(b){b.classList.toggle('on',!!seen[v.id]);b.textContent=seen[v.id]?'Angeschaut ✓':'Als angeschaut markieren'}});
+};
+document.getElementById('list').innerHTML=V.map((v,i)=>`<section id="${v.id}">
+<div><video controls preload="metadata" playsinline src="${v.f}#t=0.1"></video></div>
+<div><div class="kick">Video ${i+1} · ${esc(v.wk)}</div><h2>${esc(v.t)}</h2>
+<ul>${v.see.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>
+<div class="merke"><b>Merke:</b> ${esc(v.m)}</div>
+<div class="row"><a href="${v.ls[1]}">${esc(v.ls[0])} ↗</a><button data-id="${v.id}"></button></div></div>
+</section>`).join('');
+document.querySelectorAll('video').forEach((el,i)=>el.addEventListener('ended',()=>{seen[V[i].id]=1;save();draw()}));
+document.getElementById('list').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;const id=b.dataset.id;seen[id]?delete seen[id]:seen[id]=1;save();draw()});
+draw();
+}
+</script>
+</body>
+</html>

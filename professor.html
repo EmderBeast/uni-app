@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Professor zum Hören</title>
+<meta name="claude:search" content="Audio-Lektionen zum Zuhören unterwegs: ein gesprochener Professor erklärt Prüfungsthemen aus Mathe, Produktionsmanagement, Informatik, Wirtschaftsrecht und Marketing, mit Wiederholungsfragen und Denkpausen am Ende. Playlist je Fach, Weiter und Zurück, Geschwindigkeit, Fortschritt merken und Lektionen für Funklöcher vorab laden. Tafelgrüner Player wie eine Podcast-App.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f7f3,#0e1613);--card:light-dark(#ffffff,#16211d);--ink:light-dark(#17211d,#e9efe9);--mute:light-dark(#5c6b64,#9fb0a7);
+--line:light-dark(#e3e6df,#26352f);--board:#1d4434;--board2:#173729;--chalk:#f3f1e7;--yel:#f5c84c;--ok:#1f9d55}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Lexend,system-ui,sans-serif;line-height:1.1;margin:0}
+a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.wrap{max-width:900px;margin:0 auto;padding:0 max(4vw,16px)}
+.board{background:radial-gradient(120% 90% at 20% 0%,#245641 0%,var(--board) 45%,var(--board2) 100%);color:var(--chalk);padding:16px 0 22px}
+.board a.back{text-decoration:none;font-weight:600;font-size:14px;opacity:.85}
+.board h1{font-size:clamp(26px,5vw,40px);margin-top:10px}
+.now{margin-top:16px}
+.now .sub{font-size:14px;opacity:.8;font-weight:600}
+.now h2{font-size:clamp(20px,4vw,28px);margin:2px 0 12px}
+.bar{display:flex;align-items:center;gap:10px;font-size:13px;font-variant-numeric:tabular-nums}
+.bar input{flex:1;accent-color:var(--yel);height:44px}
+.ctl{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:6px;flex-wrap:wrap}
+.ctl button{background:transparent;border:0;color:var(--chalk);width:52px;height:52px;border-radius:50%;display:grid;place-items:center}
+.ctl button:hover{background:#ffffff1a}
+.ctl button svg{width:28px;height:28px}
+.ctl .play{background:var(--yel);color:#1d2a20;width:72px;height:72px}
+.ctl .play:hover{background:#ffd866}
+.ctl .play svg{width:36px;height:36px}
+.ctl .sp{width:auto;padding:0 14px;border:1px solid #ffffff55;border-radius:999px;height:40px;font-weight:700;font-size:15px}
+.opts{display:flex;gap:14px;justify-content:center;margin-top:8px;font-size:14px;opacity:.9;flex-wrap:wrap}
+.opts label{display:flex;gap:6px;align-items:center}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:14px 0 6px;position:sticky;top:0;background:var(--bg);z-index:3}
+.chips button{white-space:nowrap;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-weight:600;font-size:15px;min-height:44px}
+.voices{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:2px 0 8px;font-size:14px;color:var(--mute,#666)}
+.voices button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-weight:600;font-size:14px;min-height:36px}
+.voices button[aria-pressed=true]{background:var(--yel,#f5c84c);border-color:var(--yel,#f5c84c);color:#1d1d1d}
+.chips button[aria-pressed=true]{background:var(--board);color:var(--chalk);border-color:var(--board)}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0 4px;flex-wrap:wrap}
+.head .m{color:var(--mute);font-size:14px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;font-weight:600;font-size:14px;min-height:40px}
+ol{list-style:none;margin:0 0 40px;padding:0}
+li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 6px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:10px}
+li:hover{background:var(--card)}
+li.cur{background:var(--card);outline:2px solid var(--yel)}
+li .n{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--line);font-size:14px}
+li.done .n{background:var(--ok);color:#fff}
+li .t{font-weight:600}
+li .d{font-size:13px;color:var(--mute)}
+li .pr{height:3px;background:var(--line);border-radius:2px;margin-top:4px;overflow:hidden}
+li .pr i{display:block;height:100%;background:var(--yel)}
+li .off{font-size:12px;color:var(--ok);font-weight:700}
+.soon{color:var(--mute);padding:20px 0 40px}
+.note{font-size:13px;color:var(--mute);margin:0 0 30px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.quiz{margin-top:16px;background:#0000002e;border:1px solid #ffffff2e;border-radius:16px;padding:14px 16px}
+.quiz .qs{font-size:13px;font-weight:700;opacity:.8;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.quiz .qq{font-size:clamp(18px,3.6vw,22px);font-weight:700;margin:6px 0 12px;line-height:1.3}
+.quiz .qo{display:grid;gap:8px}
+.quiz .qo button{display:flex;gap:12px;align-items:center;text-align:left;background:#ffffff14;border:1px solid #ffffff40;color:var(--chalk);border-radius:14px;padding:12px 14px;min-height:60px;font-size:17px;font-weight:600}
+.quiz .qo button b{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--yel);color:#1d2a20;font-size:17px}
+.quiz .qo button.right{background:#1f9d5555;border-color:#5fd38f}.quiz .qo button.wrong{background:#cf355355;border-color:#ff8a9c}
+.quiz .qo button:disabled{cursor:default;opacity:1}
+.quiz .qf{margin-top:10px;font-size:15px;min-height:1.4em}
+.quiz .qc{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.quiz .qc button{background:transparent;color:var(--chalk);border:1px solid #ffffff55;border-radius:999px;min-height:44px;padding:0 16px;font-weight:700}
+.quiz .qc button.y{background:var(--yel);color:#1d2a20;border-color:var(--yel)}
+li .qz{font-size:12px;font-weight:700;color:var(--mute);margin-left:4px}
+li .qb{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700;min-height:34px}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="design2.css">
+<script src="theme.js"></script>
+</head>
+<body><div style="margin:12px auto;max-width:760px;padding:12px 16px;border:1px solid #e4b100;border-radius:10px;background:#fff8db;color:#5a4500;font:14px system-ui">Die Audio-Lektionen gibt es vorerst nur in der Claude-App. Das Professor-Quiz und die Texte funktionieren hier trotzdem.</div>
+<header class="board"><div class="wrap">
+ <a class="back" href="index.html#faecher">← Zur Uni-App</a>
+ <h1>Professor zum Hören</h1>
+ <div class="now" aria-live="polite">
+  <div class="sub" id="nsub">Wähle eine Lektion</div>
+  <h2 id="ntit">Kopfhörer rein, los geht's</h2>
+  <div class="bar"><span id="tc">0:00</span><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Position"><span id="td">0:00</span></div>
+  <div class="ctl">
+   <button id="prev" aria-label="Vorherige Lektion"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+   <button id="back" aria-label="15 Sekunden zurück"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><text x="12" y="15.5" font-size="7" text-anchor="middle" fill="currentColor" stroke="none" font-family="sans-serif" font-weight="700">15</text></svg></button>
+   <button id="play" class="play" aria-label="Abspielen"><svg viewBox="0 0 24 24" fill="currentColor" id="pico"><path d="M8 5v14l11-7z"/></svg></button>
+   <button id="fwd" aria-label="15 Sekunden vor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/><text x="12" y="15.5" font-size="7" text-anchor="middle" fill="currentColor" stroke="none" font-family="sans-serif" font-weight="700">15</text></svg></button>
+   <button id="next" aria-label="Nächste Lektion"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+  </div>
+  <div class="opts"><button id="spd" style="background:transparent;color:var(--chalk);border:1px solid #ffffff55;border-radius:999px;height:40px;padding:0 14px;font-weight:700">1,0×</button>
+   <label><input type="checkbox" id="auto" checked> Automatisch weiter</label></div>
+  <div class="opts"><label><input type="checkbox" id="qon"> Quiz nach jeder Lektion</label><button id="qmode" style="background:transparent;color:var(--chalk);border:1px solid #ffffff55;border-radius:999px;height:40px;padding:0 14px;font-weight:700"></button></div>
+  <section class="quiz" id="quiz" hidden aria-live="polite"></section>
+ </div>
+</div></header>
+<main class="wrap">
+ <div class="chips" id="chips" role="toolbar" aria-label="Fach"></div>
+ <div class="voices" id="voices" role="toolbar" aria-label="Stimme"></div>
+ <div class="head"><span class="m" id="meta"></span><button class="btn" id="dl">Für offline laden</button></div>
+ <ol id="list"></ol>
+ <p class="note">Tipp für die Bahn: vor der Fahrt „Für offline laden“ drücken, dann laufen die Lektionen auch im Funkloch. Am Ende jeder Lektion kommen Fragen mit kurzer Denkpause, danach das Quiz: drei Fragen mit A, B, C. „Im Kopf“ heißt: du hörst die Frage, denkst nach, nach 8 Sekunden kommt die Antwort und du kannst kurz „Gewusst“ tippen. „Tippen“ wartet, bis du A, B oder C antippst. Das Quiz nutzt die Sprachausgabe deines Geräts und braucht kein Netz. Falsche Antworten landen im Fehlerheft der Uni-App.</p>
+</main>
+<audio id="a" preload="auto"></audio>
+<script src="minifragen.js"></script>
+<script>
+{
+const SUB=[['m','Mathe 1'],['pm','Produktionsmanagement'],['inf','Informatik'],['wr','Wirtschaftsrecht'],['mk','Marketing']];
+const VO=[['florian','Florian'],['conrad','Conrad'],['seraphina','Seraphina'],['katja','Katja']];
+const $=id=>document.getElementById(id),A=$('a');
+const vo=l=>{const d=l.d||{};return d[st.voice]!=null?st.voice:(Object.keys(d)[0]||st.voice)};
+const F=l=>(l.u&&l.u[vo(l)])||`audio/${vo(l)}/${l.id}.mp3`,D=l=>(l.d||{})[vo(l)]||0;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+let L=[],st={pos:{},done:{},cur:null,rate:1,sub:'m',auto:true,voice:'florian'},off=new Set(),cur=null,blobUrl=null;
+try{Object.assign(st,JSON.parse(localStorage.getItem('professor')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('professor',JSON.stringify(st))}catch(e){}};
+// IndexedDB fuer Offline-Kopien
+let dbp=null;
+const db=()=>dbp||(dbp=new Promise((ok,no)=>{try{const r=indexedDB.open('professor',1);r.onupgradeneeded=()=>r.result.createObjectStore('mp3');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}}));
+const idb=(mode,fn)=>db().then(d=>new Promise((ok,no)=>{const t=d.transaction('mp3',mode),q=fn(t.objectStore('mp3'));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no(t.error)}));
+const getBlob=f=>idb('readonly',s=>s.get(f)).catch(()=>null);
+const putBlob=(f,b)=>idb('readwrite',s=>s.put(b,f));
+const keys=()=>idb('readonly',s=>s.getAllKeys()).catch(()=>[]);
+
+const sub=()=>L.filter(l=>l.s===st.sub);
+function chips(){$('chips').innerHTML=SUB.map(([k,n])=>{const c=L.filter(l=>l.s===k).length;return `<button data-k="${k}" aria-pressed="${st.sub===k}">${esc(n)}${c?' · '+c:''}</button>`}).join('')}
+function list(){
+ const ls=sub();
+ const tot=ls.reduce((a,l)=>a+(D(l)||0),0),dn=ls.filter(l=>st.done[l.id]).length;
+ $('meta').textContent=ls.length?`${ls.length} Lektionen · ${Math.round(tot/60)} Min. · ${dn} gehört`:'';
+ $('dl').hidden=!ls.length;
+ const allOff=ls.length&&ls.every(l=>off.has(F(l)));$('dl').textContent=allOff?'Offline verfügbar ✓':'Für offline laden';
+ $('list').innerHTML=ls.length?ls.map((l,i)=>{const p=st.done[l.id]?100:Math.min(100,(st.pos[l.id]||0)/(D(l)||1)*100);
+  return `<li data-id="${esc(l.id)}" class="${st.done[l.id]?'done':''} ${cur&&cur.id===l.id?'cur':''}" tabindex="0"><span class="n">${st.done[l.id]?'✓':i+1}</span><div><div class="t">${esc(l.t)}</div><div class="d">${fmt(D(l))} Min.${l.k?' · '+esc(l.k):''} ${off.has(F(l))?'<span class="off">· offline</span>':''}${st.qz&&st.qz[l.id]?(st.qz[l.id].pend?'<span class="qz">· Quiz offen</span>':st.qz[l.id].n?'<span class="qz">· Quiz '+st.qz[l.id].ok+'/'+st.qz[l.id].n+'</span>':''):''}</div><div class="pr"><i style="width:${p}%"></i></div></div><span>${(PQ[l.id]||[]).length?`<button class="qb" data-quiz="${esc(l.id)}" aria-label="Quiz zu ${esc(l.t)}">Quiz</button>`:''}</span></li>`}).join('')
+ :`<li style="cursor:default"><span></span><div class="soon">Die Lektionen für dieses Fach kommen bald.</div><span></span></li>`;
+}
+function icon(){$('pico').innerHTML=A.paused?'<path d="M8 5v14l11-7z"/>':'<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>';$('play').setAttribute('aria-label',A.paused?'Abspielen':'Pause')}
+async function load(l,play){
+ if(!l)return;cur=l;st.cur=l.id;save();
+ if(blobUrl){URL.revokeObjectURL(blobUrl);blobUrl=null}
+ const b=await getBlob(F(l));
+ A.src=b?(blobUrl=URL.createObjectURL(b)):F(l);
+ A.playbackRate=st.rate;
+ const sn=(SUB.find(s=>s[0]===l.s)||[])[1]||'';
+ $('nsub').textContent=sn+(l.k?' · '+l.k:'');$('ntit').textContent=l.t;
+ const p=st.pos[l.id]||0;
+ A.addEventListener('loadedmetadata',()=>{if(p>3&&p<A.duration-5)A.currentTime=p;$('td').textContent=fmt(A.duration)},{once:true});
+ if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:l.t,artist:'Professor · '+sn,album:'Uni-App'})}
+ if(play)A.play().catch(()=>{});
+ list();
+}
+function step(d){if(!cur)return load(sub()[0],true);const ls=L.filter(l=>l.s===cur.s),i=ls.findIndex(l=>l.id===cur.id);const n=ls[i+d];if(n){st.pos[n.id]=st.done[n.id]?0:st.pos[n.id];load(n,true)}}
+$('play').onclick=()=>{if(!cur){load(L.find(l=>l.id===st.cur)||sub()[0],true);return}A.paused?A.play().catch(()=>{}):A.pause()};
+$('back').onclick=()=>{A.currentTime=Math.max(0,A.currentTime-15)};
+$('fwd').onclick=()=>{A.currentTime=Math.min(A.duration||0,A.currentTime+15)};
+$('prev').onclick=()=>{if(A.currentTime>5)A.currentTime=0;else step(-1)};
+$('next').onclick=()=>step(1);
+const R=[0.8,1,1.15,1.25,1.5,1.75,2];
+const showR=()=>$('spd').textContent=String(st.rate).replace('.',',')+'×';
+$('spd').onclick=()=>{st.rate=R[(R.indexOf(st.rate)+1)%R.length]||1;A.playbackRate=st.rate;showR();voices();save()};
+$('auto').checked=st.auto;$('auto').onchange=e=>{st.auto=e.target.checked;save()};
+let drag=false;
+$('seek').oninput=()=>{drag=true;$('tc').textContent=fmt($('seek').value/1000*(A.duration||0))};
+$('seek').onchange=()=>{A.currentTime=$('seek').value/1000*(A.duration||0);drag=false};
+let lastSave=0;
+A.ontimeupdate=()=>{if(!A.duration)return;if(!drag){$('seek').value=A.currentTime/A.duration*1000;$('tc').textContent=fmt(A.currentTime)}
+ if(cur&&Date.now()-lastSave>4000){lastSave=Date.now();st.pos[cur.id]=A.currentTime;if(A.currentTime>A.duration*0.92)st.done[cur.id]=1;save();
+  const li=document.querySelector(`li[data-id="${CSS.escape(cur.id)}"] .pr i`);if(li)li.style.width=(st.done[cur.id]?100:A.currentTime/A.duration*100)+'%'}};
+A.onplay=A.onpause=icon;
+A.onended=()=>{if(cur){st.done[cur.id]=1;st.pos[cur.id]=0;save();list()}icon();if(cur&&st.qon&&(PQ[cur.id]||[]).length){quiz(cur,true);return}if(st.auto)step(1)};
+A.addEventListener('play',()=>{if(Q&&tapR)qStop()});
+if('mediaSession' in navigator){const ms=navigator.mediaSession;
+ const h={play:()=>A.play(),pause:()=>A.pause(),previoustrack:()=>step(-1),nexttrack:()=>step(1),seekbackward:()=>$('back').onclick(),seekforward:()=>$('fwd').onclick()};
+ for(const k in h){try{ms.setActionHandler(k,h[k])}catch(e){}}}
+function voices(){$('voices').innerHTML='Stimme: '+VO.map(([k,n])=>`<button data-v="${k}" aria-pressed="${st.voice===k}">${n}</button>`).join('')}
+$('voices').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.v===st.voice)return;
+ if(cur&&A.currentTime)st.pos[cur.id]=A.currentTime;const was=!A.paused;st.voice=b.dataset.v;save();voices();
+ if(cur)load(cur,was);else list()};
+$('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.sub=b.dataset.k;save();chips();list();history.replaceState(null,'','#'+st.sub)};
+const pick=e=>{const li=e.target.closest('li[data-id]');if(!li)return;const l=L.find(x=>x.id===li.dataset.id);if(cur&&cur.id===l.id){A.paused?A.play().catch(()=>{}):A.pause()}else load(l,true)};
+$('list').onclick=pick;$('list').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e)}};
+$('dl').onclick=async()=>{const ls=sub().filter(l=>!off.has(F(l)));const b=$('dl');let i=0;
+ for(const l of ls){b.textContent=`Lade ${++i}/${ls.length} …`;try{const r=await fetch(F(l));if(!r.ok)throw 0;await putBlob(F(l),await r.blob());off.add(F(l))}catch(e){b.textContent='Laden fehlgeschlagen, nochmal tippen';return}}
+ list()};
+
+/* ---------- Professor-Quiz: 3 Fragen per Sprachausgabe nach jeder Lektion ---------- */
+const MQ=window.MINIFRAGEN||[],MQI=Object.fromEntries(MQ.map(x=>[x.id,x]));let PQ={};
+fetch('professor-quiz.json').then(r=>r.json()).then(d=>{PQ=d||{};list()}).catch(()=>{});
+if(st.qon===undefined)st.qon=true;if(!st.qmode)st.qmode='kopf';st.qz=st.qz||{};
+const SS=window.speechSynthesis||null;let VCE=null;
+function pickVoice(){if(!SS)return;const vs=SS.getVoices().filter(v=>/^de/i.test(v.lang));
+ const w={florian:/florian|conrad|markus|stefan|yannick|killian/i,conrad:/conrad|markus|stefan|killian/i,seraphina:/seraphina|katja|anna|petra|hedda|vicki/i,katja:/katja|anna|petra|hedda|vicki/i}[st.voice]||/./;
+ const sc=v=>(/natural|online|neural/i.test(v.name)?4:0)+(/premium|enhanced|erweitert|verbessert/i.test(v.name)?3:0)+(w.test(v.name)?2:0)+(v.localService?1:0);
+ VCE=vs.sort((a,b)=>sc(b)-sc(a))[0]||null}
+if(SS){pickVoice();try{SS.addEventListener('voiceschanged',pickVoice)}catch(e){SS.onvoiceschanged=pickVoice}}
+const SPK=[[/(\d)\s*\/\s*(\d)/g,'$1 durch $2'],[/−/g,' minus '],[/≠/g,' ungleich '],[/≤/g,' kleiner gleich '],[/≥/g,' größer gleich '],[/→/g,' gegen '],[/∞/g,' unendlich '],[/⇒/g,' daraus folgt '],[/⇔/g,' genau dann wenn '],
+ [/ℝ/g,' R '],[/ℕ/g,' N '],[/ℤ/g,' Z '],[/ℚ/g,' Q '],[/ℂ/g,' C '],[/∉/g,' kein Element von '],[/∈/g,' Element von '],[/⊆/g,' Teilmenge von '],[/∩/g,' geschnitten '],[/∪/g,' vereinigt '],[/√/g,' Wurzel '],
+ [/⁻²/g,' hoch minus 2 '],[/²/g,' Quadrat '],[/³/g,' hoch 3 '],[/ˣ/g,' hoch x '],[/\^/g,' hoch '],[/·|×/g,' mal '],[/÷/g,' geteilt durch '],[/π/g,' pi '],[/φ/g,' phi '],[/ε/g,' epsilon '],[/∫/g,' Integral '],[/≈/g,' ungefähr '],
+ [/¬/g,' nicht '],[/∧/g,' und '],[/∨/g,' oder '],[/½/g,' ein halb '],[/[₀-₉]/g,c=>' '+(c.charCodeAt(0)-8320)],[/[|„“"]/g,' '],[/\s+/g,' ']];
+const spk=t=>SPK.reduce((s,[a,b])=>s.replace(a,b),String(t)).trim();
+let qTok=0,Q=null,tapR=null;
+function say1(t,tok){return new Promise(res=>{if(!SS||tok!==qTok){res(false);return}const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';if(VCE)u.voice=VCE;u.rate=Math.min(1.4,Math.max(.8,st.rate||1));
+ let ok=false,done=false;const fin=v=>{if(done)return;done=true;clearTimeout(t1);clearTimeout(t2);res(v)};
+ u.onstart=()=>{ok=true};u.onend=()=>fin(true);u.onerror=()=>fin(ok);
+ const t1=setTimeout(()=>{if(!ok){try{SS.cancel()}catch(e){}fin(false)}},5000),t2=setTimeout(()=>fin(ok),30000);SS.speak(u)})}
+async function say(t,tok){const parts=spk(t).split(/(?<=[.?!:])\s+/).filter(Boolean);let any=false;for(const p of parts){if(tok!==qTok)return any;const r=await say1(p,tok);any=any||r;if(!r&&!any)return false}return any}
+const wait=(ms,tok)=>new Promise(r=>setTimeout(()=>r(tok===qTok),ms));
+const waitTap=(ms,tok)=>new Promise(r=>{let to=null;const me=v=>{clearTimeout(to);if(tapR===me)tapR=null;r(v)};tapR=me;to=setTimeout(()=>{if(tapR===me)tapR=null;r(tok===qTok?null:undefined)},ms)});
+const LET='ABC';
+function qmodeLbl(){$('qmode').textContent=st.qmode==='tipp'?'Antwort: tippen':'Antwort: im Kopf'}
+$('qon').checked=!!st.qon;$('qon').onchange=e=>{st.qon=e.target.checked;save()};qmodeLbl();
+$('qmode').onclick=()=>{st.qmode=st.qmode==='tipp'?'kopf':'tipp';save();qmodeLbl()};
+function qPanel(h){const p=$('quiz');if(h==null){p.hidden=true;p.innerHTML='';return}p.hidden=false;p.innerHTML=h}
+function qRender(i,ord,pick,fb,gew){const q=MQI[Q.ids[i]];const res=pick!=null;
+ qPanel(`<div class="qs"><span>Quiz · Frage ${i+1} von ${Q.ids.length}</span><span>${esc(Q.l.t)}</span></div><div class="qq">${esc(q.q)}</div>
+ <div class="qo">${ord.map((oi,j)=>`<button data-qo="${j}" ${res?'disabled':''} class="${res?(oi===q.a?'right':oi===ord[pick]?'wrong':''):''}"><b>${LET[j]}</b><span>${esc(q.o[oi])}</span></button>`).join('')}</div>
+ <div class="qf">${fb||''}</div><div class="qc">${gew?'<button data-qg="0">Nicht gewusst</button><button class="y" data-qg="1">Gewusst</button>':''}<button data-qx="say">Nochmal vorlesen</button><button data-qx="skip">Weiter</button><button data-qx="end">Quiz beenden</button></div>`)}
+function qRec(id,ok){try{const a=JSON.parse(localStorage.getItem('uniFehlerQ')||'[]');a.push({id,ok:!!ok,at:Date.now()});localStorage.setItem('uniFehlerQ',JSON.stringify(a.slice(-300)))}catch(e){}}
+async function quiz(l,auto){const ids=(PQ[l.id]||[]).filter(id=>MQI[id]);if(!ids.length||!SS&&auto){if(auto&&st.auto)step(1);return}
+ const tok=++qTok;try{SS&&SS.cancel()}catch(e){}Q={l,ids,ok:0,n:0,auto};
+ if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:'Quiz: '+l.t,artist:'Professor',album:'Uni-App'})}catch(e){}}
+ qPanel(`<div class="qs"><span>Quiz</span><span>${esc(l.t)}</span></div><div class="qq">Drei kurze Fragen …</div><div class="qc"><button data-qx="end">Quiz beenden</button></div>`);
+ const sp=await say('Kurzes Quiz. Drei Fragen zu: '+l.t+'.',tok);
+ if(tok!==qTok)return;
+ if(!sp){if(document.hidden||auto&&!document.hasFocus()){st.qz[l.id]={...(st.qz[l.id]||{}),pend:1};save();qPanel(null);list();if(auto&&st.auto)step(1);return}
+  $('quiz').querySelector('.qq').textContent='Die Sprachausgabe startet hier nicht. Lies die Fragen und tippe.'}
+ for(let i=0;i<ids.length;i++){if(tok!==qTok)return;
+  const q=MQI[ids[i]],ord=q.o.map((_,j)=>j).sort(()=>Math.random()-.5),right=ord.indexOf(q.a);Q.i=i;Q.ord=ord;
+  qRender(i,ord,null,'');
+  const txt=`Frage ${i+1}. ${q.q} `+ord.map((oi,j)=>`${LET[j]}: ${q.o[oi]}.`).join(' ');Q.txt=txt;
+  let p=null;const sayP=say(txt,tok);
+  p=await Promise.race([sayP.then(()=>'_'),waitTap(9e5,tok)]);
+  if(p==='_'){if(tok!==qTok)return;tapR=null;if(st.qmode==='kopf'&&sp)say('Denk kurz nach.',tok);p=await waitTap(st.qmode==='tipp'||!sp?(sp?25000:9e5):8000,tok)}
+  else{try{SS&&SS.cancel()}catch(e){}}
+  if(p===undefined||tok!==qTok)return;
+  const ans=LET[right]+': '+q.o[q.a]+'.';
+  if(p!=null&&p!=='skip'){const ok=p===right;Q.n++;if(ok)Q.ok++;qRec(q.id,ok);qRender(i,ord,p,(ok?'<b>Richtig.</b> ':'<b>Leider nicht.</b> Richtig ist '+esc(ans)+' ')+esc(q.w||''));
+   await say((ok?'Richtig. ':'Leider nicht. Richtig ist '+ans+' ')+(q.w||''),tok);if(!sp){const r=await waitTap(9e5,tok);if(r===undefined||tok!==qTok)return}}
+  else if(p!=='skip'){qRender(i,ord,right,'Antwort: '+esc(ans)+' '+esc(q.w||''),true);
+   const g=waitTap(sp?9000:9e5,tok);await say('Die Antwort ist '+ans+' '+(q.w||''),tok);const r=await g;
+   if(r===undefined||tok!==qTok)return;if(r==='g0'||r==='g1'){Q.n++;if(r==='g1')Q.ok++;qRec(q.id,r==='g1')}}
+  if(!await wait(600,tok))return}
+ st.qz[l.id]={ok:Q.ok,n:Q.n,at:Date.now()};save();list();
+ qPanel(`<div class="qs"><span>Quiz fertig</span><span>${esc(l.t)}</span></div><div class="qq">${Q.n?Q.ok+' von '+Q.n+' richtig.':'Fertig.'}</div><div class="qf">${Q.n>Q.ok?'Was falsch war, steht jetzt im Fehlerheft der Uni-App.':''}</div>`);
+ await say(Q.n?'Quiz fertig. '+Q.ok+' von '+Q.n+' richtig.':'Quiz fertig.',tok);
+ if(tok!==qTok)return;setTimeout(()=>{if(tok===qTok)qPanel(null)},4000);
+ if(auto&&st.auto)step(1)}
+function qStop(){qTok++;tapR&&tapR(undefined);try{SS&&SS.cancel()}catch(e){}qPanel(null)}
+$('quiz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.qo!=null){tapR&&tapR(+b.dataset.qo);return}
+ if(b.dataset.qg!=null){tapR&&tapR('g'+b.dataset.qg);return}
+ const x=b.dataset.qx;if(x==='end'){qStop();return}if(x==='skip'){tapR&&tapR('skip');return}
+ if(x==='say'&&Q&&Q.txt){try{SS.cancel()}catch(e){}const tk=qTok;say1(spk(Q.txt),tk)}});
+$('list').addEventListener('click',e=>{const b=e.target.closest('[data-quiz]');if(!b)return;e.stopPropagation();const l=L.find(x=>x.id===b.dataset.quiz);if(l){A.pause();quiz(l,false);scrollTo(0,0)}},true);
+const h=location.hash.slice(1);if(SUB.some(s=>s[0]===h))st.sub=h;
+showR();
+fetch('professor.json').then(r=>r.json()).then(async d=>{L=d;(await keys()||[]).forEach(k=>off.add(k));chips();list();
+ const c=L.find(l=>l.id===st.cur);if(c){cur=null;$('nsub').textContent='Weiter hören';$('ntit').textContent=c.t}}).catch(()=>{$('list').innerHTML='<li><span></span><div class="soon">Lektionen konnten nicht geladen werden. Verbindung prüfen.</div><span></span></li>'});
+}
+</script>
+</body>
+</html>

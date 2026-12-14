@@ -1,0 +1,8 @@
+const V='uni-89de65abf6',PRE=["blatt-aufgaben.js", "blatt.js", "design2.css", "erklaer.js", "extra.js", "fehler.js", "fsrs.js", "index.html", "informatik-testat.html", "karten.js", "lernen-gen.js", "lernen.js", "lernvideos.html", "lernvideos.js", "manifest.webmanifest", "mathe-gen.js", "matlab.html", "minifragen.js", "probe-data.js", "probe.js", "professor-quiz.json", "professor.html", "professor.json", "shorts-clips.js", "shorts.js", "stundenplan.js", "sync.js", "theme.js", "tipps.js", "trainer.html", "tutor.js", "videos.html", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png"];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(['./',...PRE])).then(()=>self.skipWaiting()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('uni-')&&k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);
+ if(/\.(mp4|mp3)$/.test(u.pathname)||r.headers.has('range'))return; // Videos/Audio direkt aus dem Netz
+ if(u.origin===location.origin){e.respondWith(caches.match(r,{ignoreSearch:true}).then(m=>m||fetch(r).then(res=>{if(res.ok){const c=res.clone();caches.open(V).then(x=>x.put(r,c))}return res}).catch(()=>caches.match('./'))));return}
+ if(/cdnjs\.cloudflare\.com|fonts\.(googleapis|gstatic)\.com|cdn\.jsdelivr\.net/.test(u.host)){
+  e.respondWith(caches.open('xcdn').then(c=>c.match(r).then(m=>m||fetch(r).then(res=>{if(res.ok||res.type==='opaque')c.put(r,res.clone());return res}))))}});

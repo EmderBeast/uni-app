@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Informatik-Testat · Praktika lernen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f7f3,#0e1613);--card:light-dark(#ffffff,#16211d);--ink:light-dark(#17211d,#e9efe9);--mute:light-dark(#5c6b64,#9fb0a7);
+--line:light-dark(#e3e6df,#26352f);--board:#1d4434;--board2:#173729;--chalk:#f3f1e7;--yel:#f5c84c;--m:#3b74e0;--ok:#1f9d55;--bad:#cf3553;
+--code:light-dark(#f2f4ef,#0b120f)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Source Sans 3",system-ui,sans-serif}
+h1,h2,h3{font-family:Lexend,system-ui,sans-serif;line-height:1.15;margin:0;text-wrap:balance}
+h2{font-size:24px;margin:0 0 10px}h3{font-size:17px;margin:18px 0 6px}
+a{color:inherit}button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:0 max(4vw,16px)}
+.board{background:radial-gradient(120% 90% at 20% 0%,#245641 0%,var(--board) 45%,var(--board2) 100%);color:var(--chalk);padding:18px 0 22px}
+.board a.back{text-decoration:none;font-weight:600;font-size:14px;opacity:.85}
+.board h1{font-size:clamp(24px,4vw,34px);margin-top:10px}
+.board p{margin:6px 0 0;opacity:.9;max-width:680px}
+.dl{display:inline-flex;gap:10px;align-items:baseline;margin-top:12px;background:rgba(255,255,255,.1);border-radius:12px;padding:8px 14px}
+.dl b{font-family:Lexend;color:var(--yel);font-size:28px}
+nav.toc{position:sticky;top:0;z-index:4;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:8px;padding-bottom:8px}
+nav.toc a{white-space:nowrap;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:14px;font-weight:600}
+nav.toc a.done{border-color:var(--ok)}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin:20px 0}
+.kick{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--m)}
+pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow-x:auto;font:14px/1.5 "JetBrains Mono",ui-monospace,monospace;margin:10px 0}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.92em;background:var(--code);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.c{color:#6b8f7d}
+.why{border:2px dashed var(--yel);border-radius:14px;padding:14px 16px;margin:16px 0;background:light-dark(#fffbea,#1d1f12)}
+.why>strong{font-family:Lexend;display:block;margin-bottom:6px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:7px 14px;font-weight:600;min-height:40px}
+.btn.pri{background:var(--board);color:var(--chalk);border-color:var(--board)}
+.btn[aria-pressed=true]{background:var(--m);color:#fff;border-color:var(--m)}
+canvas{width:100%;max-width:640px;height:auto;display:block;border-radius:10px;background:var(--code);border:1px solid var(--line)}
+.live{font:15px "JetBrains Mono",monospace}
+details{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:10px 0}
+details summary{cursor:pointer;font-weight:600}
+details[open] summary{margin-bottom:6px}
+.task{font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.mat{display:inline-grid;grid-template-columns:repeat(2,44px);gap:4px;padding:4px 8px;border-left:2px solid var(--ink);border-right:2px solid var(--ink);border-radius:6px;font:600 16px "JetBrains Mono";text-align:center}
+.mat span{padding:4px 0;border-radius:6px}
+.mat span.hi{background:var(--yel);color:#17211d}
+.ws{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.box{border:2px solid var(--line);border-radius:12px;padding:10px;min-height:110px}
+.box h4{margin:0 0 6px;font-family:Lexend;font-size:14px}
+.var{display:inline-block;background:var(--m);color:#fff;border-radius:8px;padding:2px 8px;margin:3px;font:600 14px "JetBrains Mono";animation:pop .35s}
+.var.loc{background:#8a5ad8}.var.gone{opacity:.25;text-decoration:line-through}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+.q{border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
+.opts{display:grid;gap:6px;margin-top:8px}
+.opts button{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px}
+.opts button.right{border-color:var(--ok);background:light-dark(#e7f6ec,#12301f)}
+.opts button.wrong{border-color:var(--bad);background:light-dark(#fbe9ec,#3a1820)}
+.fb{margin-top:6px;font-size:15px}
+.score{font-family:Lexend;font-size:20px}
+.tip{border-left:4px solid var(--m);padding:4px 12px;margin:10px 0;color:var(--mute)}
+.warn{border-left:4px solid var(--bad);padding:4px 12px;margin:10px 0}
+.mark{float:right}
+/* Handy: kein seitliches Wackeln (12.12.) */
+html,body{overflow-x:hidden}
+@supports(overflow:clip){html,body{overflow-x:clip}}
+body{overscroll-behavior-x:none}
+img,video,iframe{max-width:100%}
+.katex-display{overflow-x:auto;overflow-y:hidden;max-width:100%}
+pre{overflow-x:auto}
+@media(max-width:600px){table{display:block;overflow-x:auto;width:auto;max-width:100%}}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="design2.css">
+<script src="theme.js"></script>
+<style>
+.ca{color:#2563eb;font-weight:700}.cb{color:#dc2626;font-weight:700}.cc{color:#16a34a;font-weight:700}.cd{color:#ea580c;font-weight:700}
+.sgwrap{overflow-x:auto;max-width:100%}.sg{border:2px solid var(--ink);max-width:640px;min-width:560px;font-size:15px;background:var(--card)}
+.sgs{border-bottom:1px solid var(--ink);padding:6px 10px}
+.sgs:last-child,.sgif:last-child,.sgloop:last-child{border-bottom:0}
+.sgif{border-bottom:1px solid var(--ink)}
+.sgc{position:relative;text-align:center;padding:6px 10px 18px;border-bottom:1px solid var(--ink);background:linear-gradient(to top right,transparent calc(50% - 1px),var(--ink) 50%,transparent calc(50% + 1px)) left/50% 100% no-repeat,linear-gradient(to top left,transparent calc(50% - 1px),var(--ink) 50%,transparent calc(50% + 1px)) right/50% 100% no-repeat}
+.sgc span{background:var(--card);padding:0 4px;position:relative}
+.sgc i,.sgc b{position:absolute;bottom:2px;font-size:12px;font-style:normal;font-weight:600}.sgc i{left:8px}.sgc b{right:8px}
+.sgcols{display:grid;grid-template-columns:1fr 1fr}.sgcols>div:first-child{border-right:1px solid var(--ink)}
+.sgloop{border-bottom:1px solid var(--ink);display:flex;flex-direction:column}
+.sghead,.sgfoot{padding:6px 10px;font-weight:600}
+.sgbody{margin-left:28px;border-left:1px solid var(--ink)}
+.sgloop>.sgbody{border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+.sgloop>.sgbody:first-child{border-top:0}
+.q input.btn{min-height:40px}
+</style>
+</head>
+<body>
+<header class="board"><div class="wrap">
+  <a class="back" href="index.html">← zurück zur Uni-App</a>
+  <h1>Informatik-Testat: die Praktika lernen</h1>
+  <p>Alles aus den Praktika von Prof. Eikelberg: 6 Praktika „Grundlagen Windows“ und 4 Praktika „Grundlagen der Programmierung“. Erst kommt immer die Erklärung, dann die Übung.</p>
+  <div class="dl"><b id="pdone">0/10</b><span>Praktika als verstanden markiert</span></div>
+</div></header>
+<nav class="toc"><div class="wrap" id="toc"></div></nav>
+<main class="wrap">
+
+<section id="s0" data-t="Überblick">
+  <div class="kick">Start</div><h2>So bekommst du das Testat</h2>
+  <p>Das Testat ist in Informatik <b>keine extra Prüfung</b>. Laut Skript (Folien 19–24) bekommst du es für das ganze Semester, wenn du regelmäßig im Praktikum warst und die Aufgaben bearbeitet hast. Es ist aber Pflicht: Ohne Testat gibt es für Informatik keine Credits, auch wenn die Klausur bestanden ist.</p>
+  <table>
+    <tr><th>Regel</th><th>Was das für dich heißt</th></tr>
+    <tr><td>Höchstens 3 Fehltermine</td><td>Mehr als 3 Praktikumstermine verpassen geht nur mit Entschuldigung. Dafür reicht eine formlose Mail mit Name, Matrikelnummer, Studiengang und Lehrveranstaltung.</td></tr>
+    <tr><td>Anwesenheit buchen</td><td>Am Ende jedes Praktikums meldest du dich beim Dozenten, zeigst den Studierendenausweis und <b>nennst die zuletzt bearbeitete Aufgabe</b>. Deshalb musst du wissen, was du gerade gemacht hast.</td></tr>
+    <tr><td>Pünktlich</td><td>Wer mehr als 15 Minuten zu spät kommt, wird nicht mehr hereingelassen. Das zählt dann als Fehltermin.</td></tr>
+    <tr><td>Krank</td><td>Kranke dürfen nicht ins Praktikum. Schick eine Mail, dann ist es entschuldigt.</td></tr>
+    <tr><td>Eigene Gruppe</td><td>Du gehst immer in die Gruppe, in die du eingetragen bist. Hilfe holst du über die „F1“-Applikation auf pc132w.</td></tr>
+  </table>
+  <p class="warn">Im Studierendenportal steht „Informatik Testat: angemeldet, noch ohne Termin“ (Stand 11.12.). In Moodle gibt es dazu keine Ankündigung (geprüft am 14.12.). Wenn doch eine Abnahme mit Fragen kommt, fragt der Dozent genau das, was hier steht: was du im Praktikum gemacht hast und warum.</p>
+  <div class="why"><strong>Warum lohnt sich das trotzdem?</strong>Die Praktika sind gleichzeitig Klausurstoff. Aufgabe 1 der Klausur fragt Windows- und Netzwerkwissen ab, Aufgabe 2 ist ein Struktogramm in EasyCode, Aufgabe 3 sind Dualzahlen, KANF und Schaltungen. Alles, was du hier lernst, bringt also auch Punkte in der Klausur am 12.02.</div>
+  <h3>Deine Praktika</h3>
+  <div id="plist"></div>
+  <p class="tip">So lernst du hier: Lies einen Abschnitt, mach die Übung darunter, und setz dann den Haken „✓ verstanden“. Ganz unten wartet die Testat-Probe mit gemischten Fragen.</p>
+</section>
+
+<section id="s1" data-t="GW 1 Windows">
+  <div class="kick">Grundlagen Windows · Praktikum 1</div><h2>1 · Windows-Zubehör, Fehlerbericht, Programme installieren</h2>
+  <p>Im ersten Praktikum lernst du, mit Windows wie ein Techniker zu arbeiten: Dateien sauber ablegen, einen Fehler dokumentieren und Programme auf drei Arten installieren.</p>
+  <h3>Dein Arbeitsordner</h3>
+  <p>Alles, was du im Praktikum erzeugst, kommt in <code>E:\$daten\$deinname</code>. Das Dollarzeichen gehört zum Namen. Am Ende des Praktikums löschst du den Ordner wieder, weil andere den Rechner danach benutzen und deine Daten dort nicht geschützt sind.</p>
+  <h3>Die Aufgaben in Alltagssprache</h3>
+  <table>
+    <tr><th>Aufgabe</th><th>Was du machst</th><th>Was du dabei lernst</th></tr>
+    <tr><td>1 Paint</td><td>ZIP vom FTP-Server laden, entpacken, Textreste aus Bildern (BMP) entfernen</td><td>Kontextmenü „Alle extrahieren“, BMP = unkomprimiertes Bild</td></tr>
+    <tr><td>2 WordPad</td><td>Einladung als RTF-Datei mit Bildern, Schriftarten und €-Zeichen aus der Zeichentabelle</td><td>RTF = Text mit Formatierung, Zeichentabelle für Sonderzeichen</td></tr>
+    <tr><td>3 Fehlerbericht</td><td>BADAPP32.EXE abstürzen lassen und alles in <code>fehlerbericht.rtf</code> dokumentieren</td><td>Konsolbefehle, Bildschirmkopien, Ereignisanzeige (siehe unten)</td></tr>
+    <tr><td>4 Red</td><td>Installation über eine <b>msi-Datei</b> (Microsoft Installer)</td><td>Installer legt den Ort selbst fest (C:\Program Files (x86)\Red)</td></tr>
+    <tr><td>5 Blue</td><td>Installation <b>ohne</b> Installer: entpacken, Verknüpfung anlegen, Symbol ändern, auf den Desktop</td><td>Ein Programm muss nicht .exe heißen (hier blue.hta)</td></tr>
+    <tr><td>6 Yellow</td><td>Start über eine <b>Batch-Datei</b> <code>colors.bat</code> und eine Verknüpfung „Farbprogramme starten“</td><td>Batch = Liste von Konsolbefehlen, die nacheinander laufen</td></tr>
+    <tr><td>7 Deinstallieren</td><td>msi über Kontextmenü deinstallieren, Verknüpfungen und Ordner löschen</td><td>Aufräumen gehört dazu</td></tr>
+    <tr><td>8 NovaBackup</td><td>Volle und differentielle Sicherung von deinem Ordner, Datei wiederherstellen</td><td>siehe Abschnitt 4 (Datensicherung)</td></tr>
+  </table>
+  <h3>Der Fehlerbericht Schritt für Schritt</h3>
+  <ol>
+    <li>Ordnerinhalt in eine Datei schreiben: <code>dir &gt;dir-listing.txt</code>. Das Zeichen <code>&gt;</code> heißt <b>Ausgabeumleitung</b>: Was sonst im Fenster erscheinen würde, landet in der Datei.</li>
+    <li>Den Suchpfad ebenso: <code>echo %path% &gt;path-listing.txt</code>. <code>%path%</code> heißt „der Inhalt der Variablen path“.</li>
+    <li>Im Bericht beide Listen in einer <b>dicktengleichen Schrift</b> (z. B. Courier New) formatieren, damit die Spalten untereinander stehen.</li>
+    <li>Alle Kopien von BADAPP32.EXE suchen: <code>dir C:\ /S /B | find /I "badapp32.exe"</code>. <code>/S</code> = auch Unterordner, <code>/B</code> = nur Namen, <code>|</code> (Pipe) gibt die Ausgabe an <code>find</code> weiter, <code>/I</code> = Groß- und Kleinschreibung egal.</li>
+    <li>Fensterkopien einfügen: <code>Alt+Druck</code> kopiert nur das aktive Fenster, <code>Strg+Druck</code> den ganzen Bildschirm.</li>
+    <li>In der <b>Ereignisanzeige</b> unter <i>Windows-Protokolle → Anwendung</i> die Fehler- und die Informationsmeldung kopieren.</li>
+  </ol>
+  <div id="q1"></div>
+  <p class="row"><button class="btn mark" data-s="s1">✓ verstanden</button></p>
+</section>
+
+<section id="s2" data-t="GW 1a Konsole">
+  <div class="kick">Grundlagen Windows · Praktikum 1a</div><h2>2 · Konsolbefehle und Fehleranalyse</h2>
+  <p>Praktikum 1a ist ein Wiederholungsblatt. Es fragt in Bildern nach dem passenden Befehl. Genau so eine Frage kann im Testat oder in Klausur-Aufgabe 1 kommen. Die <b>Konsolbox</b> heißt in Windows offiziell <b>Eingabeaufforderung</b>. Links steht der <b>Prompt</b> (z. B. <code>E:\$daten&gt;</code>): Er zeigt das aktuelle Verzeichnis und dass du tippen darfst.</p>
+  <h3>Die Befehle, die du sicher können musst</h3>
+  <table id="cmdtab"></table>
+  <h3>Batch-Datei, die ein Programm startet (Aufgabe 9)</h3>
+<pre><code>@echo off          <span class="c">rem Befehle selbst nicht mit anzeigen</span>
+echo.              <span class="c">rem eine Leerzeile ausgeben</span>
+start WinAppHang   <span class="c">rem Programm starten</span>
+pause              <span class="c">rem warten, bis eine Taste gedrückt wird</span></code></pre>
+  <h3>Abstürze analysieren (Aufgaben 10–12)</h3>
+  <p>Stürzt ein Programm ab, schreibt Windows zwei Meldungen in die Ereignisanzeige, Zweig <b>Windows-Protokolle → Anwendung</b>:</p>
+  <table>
+    <tr><th>Meldung</th><th>Ereignis-ID</th><th>Was drinsteht</th></tr>
+    <tr><td>Application Error</td><td><b>1000</b></td><td>Ausnahmecode, z. B. <code>0xc0000005</code> (Zugriffsverletzung: das Programm wollte auf Speicher zugreifen, der ihm nicht gehört), und den Fehleroffset (Stelle im Programm)</td></tr>
+    <tr><td>Windows Error Reporting</td><td><b>1001</b></td><td>Ereignisname <code>APPCRASH</code> und die Problemsignaturen P1 bis P8 (P1/P4 = Programmname, P7 = Ausnahmecode, P8 = Offset)</td></tr>
+  </table>
+  <p>Die <b>Programmgröße</b> liest du im Eigenschaften-Fenster, Registerkarte Allgemein, bei „Größe“ ab (nicht „Größe auf Datenträger“). Den <b>Return Value</b> eines Programms siehst du nur, wenn du es in der Konsolbox startest. Bei WinAppHang gibt „Abbrechen“ den Wert 2 zurück.</p>
+  <div class="why"><strong>Warum zwei Meldungen?</strong>Die erste schreibt das Programm-Umfeld (was ist kaputt gegangen), die zweite der Fehlerberichtsdienst von Windows (welche Datei, welche Version). Zusammen kann ein Entwickler die Fehlerstelle finden.</div>
+  <h3>Übung: Welcher Befehl passt?</h3>
+  <p>Lies die Beschreibung und tippe den Befehl. Groß- und Kleinschreibung ist egal.</p>
+  <div class="q"><div class="task" id="cq"></div>
+    <div class="row"><input id="ca" class="btn" style="min-width:220px;font-family:'JetBrains Mono'" autocomplete="off" placeholder="Befehl"><button class="btn pri" id="cok">Prüfen</button><button class="btn" id="cnext">Nächste</button></div>
+    <div class="fb" id="cfb"></div><div class="score" id="csc"></div></div>
+  <h3>Lückentext (wie Aufgabe 19–22)</h3>
+  <div id="gap"></div>
+  <p class="row"><button class="btn mark" data-s="s2">✓ verstanden</button></p>
+</section>
+
+<section id="s3" data-t="GW 2 + 4 Images">
+  <div class="kick">Grundlagen Windows · Praktikum 2 und 4</div><h2>3 · Images mit Ghost und Clonezilla</h2>
+  <p>Ein <b>Image</b> ist eine 1:1-Kopie einer ganzen Festplatte: Betriebssystem, Programme, Einstellungen, Daten. Stell es dir wie ein Foto vom kompletten Rechner vor. Spielst du das Image zurück, sieht die Platte wieder genau so aus wie zum Zeitpunkt des Fotos.</p>
+  <table>
+    <tr><th></th><th>Image</th><th>Datensicherung (Backup)</th></tr>
+    <tr><td>Was</td><td>ganze Platte, Bit für Bit</td><td>ausgewählte Ordner und Dateien</td></tr>
+    <tr><td>Wofür</td><td>System nach Crash oder Virus schnell komplett zurück</td><td>einzelne Dokumente zurückholen</td></tr>
+    <tr><td>Wie gestartet</td><td>von einem USB-Stick, Windows selbst läuft dabei <b>nicht</b></td><td>im laufenden Windows (NovaBackup)</td></tr>
+  </table>
+  <h3>Praktikum 2: Norton Ghost</h3>
+  <ol>
+    <li>Rechner vom USB-Stick „GHOST nn“ starten, es startet <b>Windows PE</b> (ein Mini-Windows).</li>
+    <li>Command Prompt öffnen, <code>cd ..</code>, dann <code>startNIC</code> (Netzwerktreiber).</li>
+    <li>Netzlaufwerk für die Images einbinden: <code>net use S: \\172.20.40.99\bkupdisk-praktikum /user:…</code></li>
+    <li><code>ghost32</code> starten. <b>Local → Disk → From Image</b> = Image auf die Platte zurückspielen. <b>Local → Disk → To Image</b> = Image von der Platte anlegen.</li>
+    <li>Nach dem Zurückspielen in Windows: <code>chkdsk C: /f</code> (prüft und repariert das Dateisystem), Bildschirmauflösung 1920 × 1200, Rechner umbenennen in <code>PC315ppmW</code> (pp = Platznummer, m = Festplatteneinschub).</li>
+  </ol>
+  <p class="warn">Beim Ziel-Laufwerk besonders aufpassen: Die gewählte Platte wird unwiderruflich überschrieben.</p>
+  <h3>Praktikum 4: Clonezilla</h3>
+  <p>Dasselbe mit freier Software. Der Boot-Stick wird mit <b>Tuxboot</b> aus einer ISO-Datei erzeugt. Clonezilla läuft auf Linux, darum heißen die Platten dort anders:</p>
+  <table>
+    <tr><th>Begriff</th><th>Bedeutung</th></tr>
+    <tr><td><code>/dev/sda</code></td><td><b>immer</b> die eingebaute Platte, die gesichert wird</td></tr>
+    <tr><td><code>/dev/sdb</code>, <code>/dev/sdc</code></td><td>die USB-Platte, auf die das Image geschrieben wird</td></tr>
+    <tr><td><code>/home/partimag</code></td><td>der Ordner, unter dem die USB-Platte eingehängt wird (mounten)</td></tr>
+    <tr><td>device-image</td><td>„Image von oder nach Platte“, im Gegensatz zu device-device (Platte direkt auf Platte)</td></tr>
+    <tr><td>local_dev</td><td>Image auf einer lokal angeschlossenen Platte speichern</td></tr>
+    <tr><td><b>savedisk</b> / <b>restoredisk</b></td><td>Platte als Image sichern / Image auf Platte zurückspielen</td></tr>
+    <tr><td><code>shutdown -P 0</code></td><td>Linux sofort herunterfahren (großes P, Null = nach 0 Sekunden)</td></tr>
+  </table>
+  <p>Den Namen des Images (z. B. <code>PC315ppmW-2026-12-02-10-img-cz</code>) notierst du dir, weil du ihn zum Zurückspielen brauchst. Die USB-Platte darf erst angeschlossen werden, wenn Clonezilla danach fragt.</p>
+  <div class="why"><strong>Datenschutz-Hinweis aus der Anleitung</strong>Ein Image enthält alle deine Daten unverschlüsselt. Darum gibt es keine Leih-Datenträger: Du nimmst deine eigene USB-Platte.</div>
+  <div id="q3"></div>
+  <p class="row"><button class="btn mark" data-s="s3">✓ verstanden</button></p>
+</section>
+
+<section id="s4" data-t="GW 3 Backup">
+  <div class="kick">Grundlagen Windows · Praktikum 3 (und 1, Aufgabe 8)</div><h2>4 · Datensicherung mit NovaBackup</h2>
+  <p>Windows hat kein eigenes Programm für volle und differentielle Sicherungen, darum NovaBackup. Zwei Arten musst du unterscheiden:</p>
+  <table>
+    <tr><th>Art</th><th>Was gesichert wird</th><th>Alltagsbild</th></tr>
+    <tr><td><b>Voll</b> (komplett)</td><td>alle ausgewählten Dateien</td><td>Du fotografierst dein ganzes Zimmer.</td></tr>
+    <tr><td><b>Differentiell</b></td><td>alle Dateien, die sich <b>seit der letzten vollen</b> Sicherung geändert haben</td><td>Du fotografierst nur, was seit dem großen Foto anders ist, jedes Mal wieder alles davon.</td></tr>
+  </table>
+  <p>Zum Wiederherstellen brauchst du bei der differentiellen Methode nur zwei Teile: die letzte volle und die neueste differentielle Sicherung.</p>
+  <h3>So benennst du die Sicherungen</h3>
+  <p><code>PC315ppmW-0100-VOLL</code>, <code>PC315ppmW-0101-VOLL</code>, <code>PC315ppmW-0102-DIFF</code> usw. (laufende Nummer nnnn). Der Mediumname ist der Sicherungsname plus <code>-MEDIUM</code>. Einstellungen: komprimieren, ACL sichern, geöffnete Dateien sichern, Überprüfung „Normal“, bei voll Sicherungsmodus „komplett“, bei diff „Differenziell“ und Schreibmodus „An Medium anhängen“.</p>
+  <h3>Wo die Sicherung hingehört</h3>
+  <ul>
+    <li><b>Nie</b> auf denselben Datenträger wie die Originaldaten (geht die Platte kaputt, sind beide weg).</li>
+    <li>Auf eine USB-Platte, die nicht ständig angeschlossen ist, oder eine Netzwerkfreigabe, die nur NovaBackup mit eigenem Benutzer einbindet. So kann ein Verschlüsselungstrojaner die Sicherung nicht mit erwischen.</li>
+    <li>Nach jeder Sicherung das <b>Protokoll</b> prüfen: Stimmen Anzahl und Größe der Dateien, gab es Fehler bei der Überprüfung?</li>
+  </ul>
+  <h3>Übung: Was sichert die differentielle Sicherung?</h3>
+  <p>Montag läuft eine volle Sicherung. Danach ändern sich jeden Tag ein paar Dateien. Kreuze an, welche Dateien die differentielle Sicherung am angegebenen Tag enthält.</p>
+  <div class="q" id="bk"></div>
+  <p class="row"><button class="btn mark" data-s="s4">✓ verstanden</button></p>
+</section>
+
+<section id="s5" data-t="GW 5 PGP">
+  <div class="kick">Grundlagen Windows · Praktikum 5</div><h2>5 · Verschlüsseln mit GPG4Win und Kleopatra</h2>
+  <p>Bei PGP hat jeder ein <b>Schlüsselpaar</b> (in Kleopatra „Zertifikat“ genannt):</p>
+  <table>
+    <tr><th>Schlüssel</th><th>Wer hat ihn?</th><th>Wofür?</th><th>Alltagsbild</th></tr>
+    <tr><td><b>öffentlicher</b></td><td>jeder darf ihn haben, du verteilst ihn (Export als .asc)</td><td>Andere <b>verschlüsseln</b> damit Nachrichten an dich und <b>prüfen</b> deine Unterschrift</td><td>ein offenes Vorhängeschloss, das du an alle verteilst</td></tr>
+    <tr><td><b>privater</b></td><td>nur du, geschützt mit einer Passphrase</td><td>Du <b>entschlüsselst</b> damit und <b>signierst</b> (unterschreibst)</td><td>der einzige Schlüssel, der das Schloss wieder aufmacht</td></tr>
+  </table>
+  <p><b>Merksatz:</b> Verschlüsseln mit dem öffentlichen Schlüssel des Empfängers, signieren mit dem eigenen privaten Schlüssel.</p>
+  <h3>Was du im Praktikum machst</h3>
+  <ol>
+    <li>GPG4Win installieren (GnuPG = Kern, Kleopatra = Oberfläche, GpgEX = Kontextmenü im Explorer).</li>
+    <li>Kleopatra einrichten: Dateiendung <code>.pgp</code> statt <code>.gpg</code>, PIN-Cache auf 0 Sekunden (Passphrase jedes Mal neu eingeben).</li>
+    <li>Eigenes Schlüsselpaar erzeugen, Passphrase mit mind. 8 Zeichen aus Groß-, Kleinbuchstaben, Zahlen und Sonderzeichen. Sicherheitskopie auf externen Datenträger.</li>
+    <li>Öffentlichen Schlüssel exportieren und dem Partner geben, dessen öffentlichen Schlüssel importieren.</li>
+    <li><b>Fingerabdruck</b> auf anderem Weg prüfen (z. B. persönlich), dann das Zertifikat beglaubigen und Vertrauen setzen. Passt der Fingerabdruck nicht: „Ich vertraue ihnen NICHT“.</li>
+    <li>Datei <code>datei-verschluesselt.txt</code> so verschlüsseln, dass du <b>und</b> dein Partner sie öffnen können (beide öffentlichen Schlüssel auswählen, den eigenen nicht vergessen).</li>
+    <li>Text über die Zwischenablage verschlüsseln, signieren, beim Partner entschlüsseln und die Signatur prüfen.</li>
+  </ol>
+  <div class="warn">Die Sicherheitskopie des Schlüsselpaares enthält auch den privaten Schlüssel. Die gibst du niemals weiter, andere bekommen nur den öffentlichen.</div>
+  <h3>Übung: Welcher Schlüssel?</h3>
+  <div id="q5"></div>
+  <p class="row"><button class="btn mark" data-s="s5">✓ verstanden</button></p>
+</section>
+
+<section id="s6" data-t="GW 6 KeePass">
+  <div class="kick">Grundlagen Windows · Praktikum 6</div><h2>6 · Passwortmanager KeePass und sicheres Löschen</h2>
+  <p>Ein Passwortmanager speichert alle Zugangsdaten in einer <b>verschlüsselten Datenbank</b> (Datei <code>.kdbx</code>, Verschlüsselung AES oder ChaCha20). Du merkst dir nur noch ein einziges <b>Hauptpasswort</b> (Masterpasswort). Das ist Vorteil und Schwachstelle zugleich: Wer Hauptpasswort und Datei hat, hat alles.</p>
+  <h3>Was du im Praktikum einstellst</h3>
+  <ul>
+    <li><b>Portable</b>-Version: nur entpacken, keine Installation (D:\KeePass2.50), Sprachpaket in den Ordner Languages.</li>
+    <li>Datenbank <b>nicht</b> im Programmordner speichern, z. B. <code>E:\$daten\KeePassSafe\myPWDSafe.kdbx</code>.</li>
+    <li>Hauptpasswort mit mind. 12 Zeichen (Groß, klein, Ziffern, Sonderzeichen), am besten aus einem Merksatz gebildet.</li>
+    <li>Zusätzlich eine <b>Schlüsseldatei</b> als zweiter Faktor, an einem anderen Ort als die Datenbank (z. B. CD-R). Notfallblatt drucken und sicher aufbewahren.</li>
+    <li>Arbeitsfläche automatisch sperren (nach 180 s KeePass-Inaktivität, 150 s globaler Inaktivität, beim Minimieren, beim Sperren, im Standby). Hauptschlüssel auf <b>sicherem Desktop</b> eingeben, das hält Keylogger an.</li>
+    <li>Gruppen anlegen, Einträge mit Benutzer und Passwort, eigenes Generator-Profil: 20 Zeichen, alle vier Zeichenarten, Zeichen wie <code>,.;:'</code> ausgeschlossen.</li>
+  </ul>
+  <h3>KeeFarce und Auto-Type</h3>
+  <p><b>KeeFarce</b> ist Schadsoftware, die Passwörter aus einer <b>geöffneten</b> KeePass-Datenbank ausliest. Sie knackt die Verschlüsselung nicht und braucht lokalen Zugriff auf deinen PC. Gegenmittel aus dem Praktikum: <code>KeePass.exe</code> umbenennen (KeeFarce sucht den Prozess am Namen) und KeePass als anderer Benutzer ausführen. <b>Auto-Type</b> tippt Benutzer und Passwort automatisch ins Anmeldefenster. Bequem, aber riskant, wenn das falsche Fenster aktiv ist, deshalb im Praktikum pro Eintrag deaktiviert.</p>
+  <h3>FileShredder</h3>
+  <p>Beim normalen Löschen entfernt Windows nur den Verweis auf die Datei, die Daten bleiben auf der Platte und lassen sich wiederherstellen. <b>FileShredder</b> überschreibt die Datei vorher mehrfach, danach ist sie wirklich weg.</p>
+  <div id="q6"></div>
+  <p class="row"><button class="btn mark" data-s="s6">✓ verstanden</button></p>
+</section>
+
+<section id="s7" data-t="GP 1 + 2 PAP/Struktogramm">
+  <div class="kick">Grundlagen Programmierung · Praktikum 1, 2 und 2a</div><h2>7 · Programmablaufplan und Struktogramm</h2>
+  <p>Beides sind Bilder eines Algorithmus, also einer genauen Schritt-für-Schritt-Anleitung. Der <b>Programmablaufplan (PAP)</b> zeichnest du mit PAP-Designer, das <b>Struktogramm</b> (Nassi-Shneiderman) mit EasyCode. In den Praktika reicht in jedem Kasten ein deutscher Satz, die Steuerung (Verzweigung, Schleife) muss aber mit dem richtigen Element gebaut sein.</p>
+  <h3>Die PAP-Symbole</h3>
+  <div id="papsym" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px"></div>
+  <h3>Die fünf Steuerungen</h3>
+  <table>
+    <tr><th>Steuerung</th><th>Alltagssprache</th><th>Beispiel aus dem Praktikum</th></tr>
+    <tr><td>Verzweigung (bedingte Anweisung)</td><td>„Wenn …, dann …, sonst …“</td><td>Wenn b ≤ a: Fehlermeldung, sonst prüfen</td></tr>
+    <tr><td>Auswahlanweisung (Fallunterscheidung)</td><td>„Je nach Wert von …“, mehrere Zweige</td><td>Je nach Rechenzeichen + − · : rechnen</td></tr>
+    <tr><td>Kopfgesteuerte Schleife</td><td>„Solange … gilt, wiederhole“. Prüfung <b>vor</b> dem ersten Durchlauf, kann 0-mal laufen</td><td>Solange a ≠ b: Kleinere von Größerer abziehen (ggT)</td></tr>
+    <tr><td>Fußgesteuerte Schleife</td><td>„Wiederhole …, solange …“. Läuft <b>mindestens einmal</b></td><td>Zahl einlesen, bis a ≠ 0 eingegeben wurde</td></tr>
+    <tr><td>Zählschleife</td><td>„Für i von 1 bis n“</td><td>die ersten 100 Folgeglieder berechnen</td></tr>
+  </table>
+  <div class="why"><strong>Faustregel aus dem Praktikum</strong>Eingaben prüfen und wiederholen, bis sie stimmen, ist fast immer eine <b>fußgesteuerte</b> Schleife (erst einlesen, dann prüfen). „Noch eine Rechnung? (j/n)“ am Ende auch.</div>
+  <h3>Struktogramm-Beispiel: Schaltjahr (Praktikum 2, Aufgabe 7)</h3>
+  <p>Regeln: durch 400 teilbar → Schaltjahr. Sonst durch 100 teilbar → kein Schaltjahr. Sonst durch 4 teilbar → Schaltjahr. Sonst keins. Teilbar heißt: Rest 0, in Java <code>jahr % 400 == 0</code>.</p>
+  <div id="sg1"></div>
+  <p class="tip">Test aus der Aufgabe: 1996, 2000, 2004 sind Schaltjahre, 1900, 2001, 2100 nicht.</p>
+  <h3>Schreibtischtest: Algorithmus von Hand durchspielen</h3>
+  <p>Im Praktikum sollst du deinen PAP mit Zahlen „simulieren“. Das heißt: Du spielst Computer und schreibst jeden Zwischenwert auf. Probier es mit dem ggT-Verfahren (Praktikum 2, Aufgabe 4): Solange a ≠ b, ersetze die größere Zahl durch (größere − kleinere).</p>
+  <div class="q"><div class="row"><label>a = <input id="ga" class="btn" style="width:90px" value="304"></label><label>b = <input id="gb" class="btn" style="width:90px" value="114"></label><button class="btn pri" id="gstep">Nächster Schritt</button><button class="btn" id="greset">Neu</button></div><pre id="gout"></pre></div>
+  <h3>Übung: Welche Steuerung brauchst du?</h3>
+  <div id="q7"></div>
+  <p class="row"><button class="btn mark" data-s="s7">✓ verstanden</button></p>
+</section>
+
+<section id="s8" data-t="GP 3 Zahlensysteme">
+  <div class="kick">Grundlagen Programmierung · Praktikum 3</div><h2>8 · Dual-, Oktal- und Hexadezimalsystem</h2>
+  <p>Jedes Zahlensystem hat eine <b>Basis</b>: dezimal 10 (Ziffern 0–9), dual 2 (0, 1), oktal 8 (0–7), hexadezimal 16 (0–9, A=10 … F=15). Jede Stelle ist eine Potenz der Basis wert. Schreibweisen im Skript: <code>1011₂</code> oder <code>1011B</code> = dual, <code>2F₁₆</code> oder <code>2FX</code> = hex.</p>
+  <h3>Die vier Verfahren</h3>
+  <table>
+    <tr><th>Richtung</th><th>So geht's</th><th>Beispiel</th></tr>
+    <tr><td>→ dezimal</td><td>Jede Ziffer mal ihren Stellenwert, alles addieren</td><td><span class="ca">1</span>0<span class="cb">1</span><span class="cc">1</span>₂ = <span class="ca">8</span> + 0 + <span class="cb">2</span> + <span class="cc">1</span> = 11</td></tr>
+    <tr><td>dezimal → Basis b (ganzer Teil)</td><td>Immer wieder durch b teilen, Reste notieren, Reste <b>von unten nach oben</b> lesen</td><td>11 : 2 = 5 R <span class="ca">1</span>, 5 : 2 = 2 R <span class="cb">1</span>, 2 : 2 = 1 R <span class="cc">0</span>, 1 : 2 = 0 R <span class="cd">1</span> → <span class="cd">1</span><span class="cc">0</span><span class="cb">1</span><span class="ca">1</span>₂</td></tr>
+    <tr><td>dezimal → Basis b (Nachkommateil)</td><td>Immer wieder mit b malnehmen, die Ziffer vor dem Komma abnehmen, <b>von oben nach unten</b> lesen</td><td>0,375 · 2 = <span class="ca">0</span>,75 · 2 = <span class="cb">1</span>,5 → 0,5 · 2 = <span class="cc">1</span>,0 → 0,<span class="ca">0</span><span class="cb">1</span><span class="cc">1</span>₂</td></tr>
+    <tr><td>dual ↔ oktal/hex (Blockbildung)</td><td>Vom Komma aus 3er-Blöcke (oktal) oder 4er-Blöcke (hex) bilden, mit Nullen auffüllen, jeden Block einzeln umwandeln</td><td><span class="ca">0010</span> <span class="cb">1111</span>₂ = <span class="ca">2</span><span class="cb">F</span>₁₆</td></tr>
+  </table>
+  <h3>Rechnen im Dualsystem</h3>
+  <p><b>Addition:</b> 0+0 = 0, 0+1 = 1, 1+1 = 0 Übertrag 1, 1+1+1 = 1 Übertrag 1. <b>Komplement</b> einer Zahl mit n Stellen: alle Stellen umdrehen (0↔1) und 1 addieren. Zahl + Komplement = 2ⁿ, z. B. 0110 + 1010 = 10000.</p>
+  <p><b>Subtraktion mit Komplement:</b> Subtrahend mit Nullen auf die Stellenzahl des Minuenden bringen, Komplement bilden, zum Minuenden addieren, Übertrag ganz links weglassen.</p>
+  <p><b>Division durch mehrfache Addition des Komplements:</b> Komplement des Divisors (auf die Stellenzahl des Dividenden) immer wieder addieren. Jeder Übertrag links heißt „einmal hat es gepasst“. Sobald kein Übertrag mehr kommt, aufhören. Anzahl der Überträge = Quotient, Ergebnis der letzten Zeile <b>mit</b> Übertrag = Rest.</p>
+  <h3>Übungsgenerator</h3>
+  <div class="row" id="zmodes"></div>
+  <div class="q"><div class="task" id="zq"></div>
+    <div class="row"><input id="za" class="btn" style="min-width:200px;font-family:'JetBrains Mono'" autocomplete="off" placeholder="Ergebnis"><button class="btn pri" id="zok">Prüfen</button><button class="btn" id="zsol">Lösungsweg</button><button class="btn" id="znext">Neue Aufgabe</button></div>
+    <div class="fb" id="zfb"></div><pre id="zway" hidden></pre></div>
+  <h3>Aufgaben aus dem Praktikumsblatt mit Lösung</h3>
+  <div id="z3"></div>
+  <p class="row"><button class="btn mark" data-s="s8">✓ verstanden</button></p>
+</section>
+
+<section id="s9" data-t="GP 4 Boolesche Algebra">
+  <div class="kick">Grundlagen Programmierung · Praktikum 4</div><h2>9 · Boolesche Algebra, KANF und Schaltungen</h2>
+  <p>Hier rechnest du mit <b>Aussagen</b>, die nur wahr (1, w) oder falsch (0, f) sein können. Erst die Zeichen, jedes mit Alltagsbeispiel (A = „Sonne scheint“, B = „es ist warm“):</p>
+  <table>
+    <tr><th>Zeichen</th><th>Name</th><th>Sprich</th><th>Wahr, wenn …</th></tr>
+    <tr><td>¬A</td><td>Negation</td><td>nicht A</td><td>A falsch ist („Sonne scheint nicht“)</td></tr>
+    <tr><td>A ∧ B</td><td>Konjunktion</td><td>A und B</td><td>beide wahr sind</td></tr>
+    <tr><td>A ∨ B</td><td>Disjunktion</td><td>A oder B</td><td>mindestens eins wahr ist</td></tr>
+    <tr><td>A ⇒ B</td><td>Implikation</td><td>wenn A, dann B</td><td>nicht (A wahr und B falsch). Gleich ¬A ∨ B</td></tr>
+    <tr><td>A ⇔ B</td><td>Äquivalenz</td><td>A genau dann, wenn B</td><td>beide gleich sind. Gleich (¬A ∨ B) ∧ (A ∨ ¬B)</td></tr>
+    <tr><td>A | B</td><td>Sheffer (NAND)</td><td>nicht beide</td><td>nicht beide wahr sind. ¬A = A | A</td></tr>
+    <tr><td>A ↓ B</td><td>Pierce (NOR)</td><td>weder noch</td><td>beide falsch sind. ¬A = A ↓ A</td></tr>
+  </table>
+  <p><b>Vorrang</b> (bindet am stärksten zuerst): ¬ vor ∧ vor ∨ vor ⇒ vor ⇔. Also heißt A ∨ B ∧ C dasselbe wie A ∨ (B ∧ C).</p>
+  <h3>KANF: kanonische alternative Normalform</h3>
+  <p>So machst du aus einer Wahrheitstabelle einen Ausdruck: Nimm jede Zeile mit Ergebnis <b>1</b>. Schreib für jede Variable in dieser Zeile die Variable selbst, wenn dort 1 steht, und ihre Negation, wenn dort 0 steht. Verbinde die Variablen einer Zeile mit ∧. Verbinde die Zeilen mit ∨.</p>
+  <p>Beispiel: Zeile A=<span class="ca">0</span>, B=<span class="cb">1</span>, C=<span class="cc">1</span> mit E = 1 ergibt den Baustein (<span class="ca">¬A</span> ∧ <span class="cb">B</span> ∧ <span class="cc">C</span>).</p>
+  <h3>Übung: KANF bauen</h3>
+  <p>Schritt 1: Klick alle Zeilen an, die in die KANF gehören. Schritt 2: Prüfen, dann siehst du die Bausteine.</p>
+  <div class="q"><div id="kt"></div><div class="row"><button class="btn pri" id="kok">Prüfen</button><button class="btn" id="knext">Neue Tabelle</button></div><div class="fb" id="kfb"></div></div>
+  <h3>Schaltzeichen</h3>
+  <p>In Schaltungen steht <b>&amp;</b> für UND, <b>≥1</b> für ODER und ein kleiner Kreis <b>○</b> am Ein- oder Ausgang für NICHT. UND mit Kreis am Ausgang = NAND (Sheffer), ODER mit Kreis = NOR (Pierce). Eine Schaltung liest du von links nach rechts: Schreib an jeden Ausgang den Ausdruck, der dort herauskommt.</p>
+  <p><b>Halbaddierer</b> addiert zwei Bits: S (Stelle) = A XOR B, C (Übertrag) = A ∧ B. Ein <b>Volladdierer</b> besteht aus zwei Halbaddierern und einem ODER für die beiden Überträge. Er addiert zwei Bits plus den Übertrag von rechts.</p>
+  <h3>Aufgaben aus dem Praktikumsblatt mit Musterlösung</h3>
+  <div id="b4"></div>
+  <p class="row"><button class="btn mark" data-s="s9">✓ verstanden</button></p>
+</section>
+
+<section id="s10" data-t="Testat-Probe">
+  <div class="kick">Alles gemischt</div><h2>10 · Testat-Probe</h2>
+  <p>15 zufällige Fragen aus allen Praktika, dazu drei Rechenaufgaben. Erst ab hier wird nur noch abgefragt: Wenn du etwas nicht weißt, spring zum Abschnitt zurück.</p>
+  <div class="row"><button class="btn pri" id="tpgo">Neue Probe starten</button><span class="score" id="tpsc"></span></div>
+  <div id="tp"></div>
+  <p class="row"><button class="btn mark" data-s="s10">✓ Probe mit mind. 80 % bestanden</button></p>
+</section>
+
+<section id="s11" data-t="Material">
+  <div class="kick">Quellen</div><h2>Wo die Originale liegen</h2>
+  <ul>
+    <li>Vault: <code>D:\2nd Brain\Uni\WS26-27\Informatik\Übungen &amp; Lösungen</code> (gw_praktikum_1 bis 6, 1a mit Musterlösung, gp-praktikum mit gp-loesungen)</li>
+    <li>Moodle: <a href="https://moodle.hs-bochum.de/course/view.php?id=11577">Informatik Eikelberg WiSe 2026/27</a> → Lehrunterlagen</li>
+    <li>Für die Klausur: <a href="https://claude.ai/artifact/RZqxhomfrPxNTCcbapyAL3">Lernseite Informatik</a> (Wissensfragen, Struktogramm in EasyCode, Dualzahlen, KANF, Schaltungen mit Animationen)</li>
+  </ul>
+</section>
+</main>
+
+<script>
+const LS='infTestat';let st={};try{st=JSON.parse(localStorage.getItem(LS))||{}}catch(e){}st.done=st.done||{};st.pr=st.pr||{};
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* Praktika-Liste */
+const PR=[['gw1','GW 1','Windows-Zubehör, Fehlerbericht, Installieren','s1'],['gw1a','GW 1a','Konsolbefehle, Fehleranalyse','s2'],['gw2','GW 2','Image mit Norton Ghost','s3'],['gw3','GW 3','Datensicherung mit NovaBackup','s4'],['gw4','GW 4','Image mit Clonezilla','s3'],['gw5','GW 5','Verschlüsseln mit GPG4Win','s5'],['gw6','GW 6','KeePass und FileShredder','s6'],['gp1','GP 1 + 2 + 2a','PAP und Struktogramme','s7'],['gp3','GP 3','Zahlensysteme','s8'],['gp4','GP 4','Boolesche Algebra','s9']];
+function plist(){$('plist').innerHTML=PR.map(p=>`<label style="display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0"><input type="checkbox" data-k="${p[0]}" ${st.pr[p[0]]?'checked':''} style="width:20px;height:20px;flex:none"><span style="flex:1"><b>${p[1]}</b> · ${p[2]}</span><a href="#${p[3]}">lernen</a></label>`).join('')+'<p class="tip" style="margin-top:8px">Haken = „im Praktikum bearbeitet und verstanden“.</p>';
+ $('plist').querySelectorAll('input').forEach(c=>c.onchange=()=>{st.pr[c.dataset.k]=c.checked;save();cnt()});cnt()}
+function cnt(){$('pdone').textContent=PR.filter(p=>st.pr[p[0]]).length+'/10'}
+plist();
+/* toc + marks */
+function toc(){$('toc').innerHTML=[...document.querySelectorAll('section')].map(s=>`<a href="#${s.id}" class="${st.done[s.id]?'done':''}">${st.done[s.id]?'✓ ':''}${s.dataset.t}</a>`).join('')}
+document.querySelectorAll('.mark').forEach(b=>{const s=b.dataset.s;const upd=()=>b.setAttribute('aria-pressed',!!st.done[s]);upd();b.onclick=()=>{st.done[s]=!st.done[s];save();upd();toc()}});toc();
+/* MC-Helfer */
+function mc(el,qs){el.innerHTML=qs.map((q,i)=>`<div class="q" data-i="${i}"><div class="task">${q[0]}</div><div class="opts">${shuf([q[1],...q[2]]).map(o=>`<button data-r="${o===q[1]?1:0}">${o}</button>`).join('')}</div><div class="fb"></div></div>`).join('');
+ el.querySelectorAll('.q').forEach(d=>{const q=qs[+d.dataset.i];d.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{if(d.dataset.done)return;d.dataset.done=1;const ok=b.dataset.r==='1';b.classList.add(ok?'right':'wrong');if(!ok)d.querySelector('[data-r="1"]').classList.add('right');d.querySelector('.fb').innerHTML=(ok?'✓ Richtig. ':'✗ Leider nicht. ')+(q[3]||'');if(el.onans)el.onans(ok)})})}
+const Q1=[
+['Was bewirkt das Zeichen &gt; in <code>dir &gt;dir-listing.txt</code>?','Die Ausgabe landet in der Datei statt im Fenster',['Es vergleicht zwei Dateien','Es zeigt nur Dateien größer als eine Grenze','Es öffnet die Datei im Editor'],'Das ist die Ausgabeumleitung. Mit &gt;&gt; würde an die Datei angehängt.'],
+['Welche Tastenkombination kopiert nur das aktive Fenster als Bild?','Alt+Druck',['Strg+Druck','Strg+C','Windows+D'],'Strg+Druck kopiert den ganzen Desktop.'],
+['Wo findest du die Meldungen zum Absturz von BADAPP32.EXE?','Ereignisanzeige → Windows-Protokolle → Anwendung',['Ereignisanzeige → System','Task-Manager → Details','Systemsteuerung → Programme'],''],
+['Warum formatierst du das dir-Listing im Bericht in einer dicktengleichen Schrift?','Damit alle Zeichen gleich breit sind und die Spalten untereinander stehen',['Weil WordPad nur diese Schrift kann','Damit die Datei kleiner wird','Weil der Drucker es verlangt'],'Dicktengleich = monospace, z. B. Courier New.'],
+['Die Anwendung Blue hat keinen Installer. Wie „installierst“ du sie?','Entpacken, Verknüpfung zu blue.hta anlegen, Symbol ändern, auf den Desktop kopieren',['Doppelklick auf blue.zip','Über das Kontextmenü „Installieren“ der msi-Datei','Mit chkdsk'],'']];
+mc($('q1'),Q1);
+/* Konsolbefehle */
+const CMD=[['dir','Inhalt des aktuellen Verzeichnisses anzeigen',['dir'],'dir /S /B'],
+['cd','Verzeichnis wechseln',['cd','chdir'],'cd $deinname'],
+['cd ..','eine Ebene nach oben wechseln',['cd ..','cd..'],'cd ..'],
+['md','neues Verzeichnis anlegen',['md','mkdir'],'md save'],
+['rd','leeres Verzeichnis löschen',['rd','rmdir'],'rd save'],
+['copy','Datei kopieren',['copy'],'copy a.txt save'],
+['xcopy','mehrere Dateien und ganze Verzeichnisse kopieren',['xcopy'],'xcopy quelle ziel /S'],
+['del','Datei löschen (auch mit * als Platzhalter)',['del','erase'],'del l*.txt'],
+['ren','Datei umbenennen',['ren','rename'],'ren alt.txt neu.txt'],
+['type','Inhalt einer Textdatei anzeigen',['type'],'type inhalt.txt'],
+['echo','Text oder Variableninhalt ausgeben',['echo'],'echo %path%'],
+['set','Systemvariablen anzeigen, anlegen oder löschen',['set'],'set meinevar=hallo'],
+['tree','Verzeichnisbaum anzeigen',['tree'],'tree /F'],
+['help','Erklärung zu einem Befehl anzeigen',['help'],'help copy'],
+['%path%','Inhalt der Variablen mit dem Suchpfad',['%path%'],'echo %path%'],
+['>','Ausgabe in eine Datei umleiten (Symbol „Keil“)',['>'],'dir >inhalt.txt'],
+['|','Ausgabe an den nächsten Befehl weitergeben (Pipe)',['|'],'dir /S /B | find /I "x.exe"'],
+['find','in einer Ausgabe nach einem Text suchen',['find','findstr'],'… | find /I "badapp32.exe"'],
+['start','Programm in eigenem Fenster starten',['start'],'start WinAppHang'],
+['pause','warten, bis eine Taste gedrückt wird',['pause'],'pause'],
+['@echo off','in einer Batch-Datei die Befehle selbst nicht mehr anzeigen',['@echo off'],'@echo off'],
+['echo.','eine Leerzeile ausgeben',['echo.'],'echo.'],
+['chkdsk','Datenträger prüfen und mit /f reparieren',['chkdsk'],'chkdsk C: /f'],
+['net use','Netzlaufwerk mit Laufwerksbuchstaben einbinden',['net use'],'net use S: \\\\server\\freigabe']];
+$('cmdtab').innerHTML='<tr><th>Befehl</th><th>Was er tut</th><th>Beispiel</th></tr>'+CMD.map(c=>`<tr><td><code>${esc(c[0])}</code></td><td>${c[1]}</td><td><code>${esc(c[3])}</code></td></tr>`).join('');
+let cOrd=shuf(CMD),cI=0,cR=0,cN=0;
+function cShow(){const c=cOrd[cI%cOrd.length];$('cq').innerHTML=`${cI+1}. Welcher Befehl: <b>${c[1]}</b>?`;$('ca').value='';$('cfb').textContent='';$('ca').dataset.done=''}
+$('cok').onclick=()=>{if($('ca').dataset.done)return;const c=cOrd[cI%cOrd.length];const v=$('ca').value.trim().toLowerCase().replace(/\s+/g,' ');if(!v)return;$('ca').dataset.done=1;cN++;const ok=c[2].some(a=>a.toLowerCase()===v);if(ok)cR++;$('cfb').innerHTML=(ok?'✓ Richtig: ':'✗ Gesucht war: ')+`<code>${esc(c[0])}</code>, z. B. <code>${esc(c[3])}</code>`;$('csc').textContent=`${cR} von ${cN} richtig`};
+$('ca').onkeydown=e=>{if(e.key==='Enter'){$('ca').dataset.done?$('cnext').click():$('cok').click()}};
+$('cnext').onclick=()=>{cI++;cShow()};cShow();
+/* Lückentext */
+const GAP=[['Das Fenster für Konsolbefehle heißt korrekt ','Eingabeaufforderung',['eingabeaufforderung','konsolbox']],['. Links darin steht der ','Prompt',['prompt']],['. Den Inhalt des aktuellen Verzeichnisses zeigt der Befehl ','dir',['dir']],[', das Verzeichnis wechselt man mit ','cd',['cd','chdir']],['. Ganze Verzeichnisse kopiert man mit ','xcopy',['xcopy']],['. Von Windows verwaltete Variablen heißen ','Systemvariablen',['systemvariablen','umgebungsvariablen']],[', man legt sie mit dem Befehl ','set',['set']],[' an. Die Variable path enthält den ','Suchpfad',['suchpfad']],['. Ein Befehl kann ein Befehl des Befehlsinterpreters, ein Programm mit der Endung exe oder com oder eine ','Batch-Datei',['batch-datei','batchdatei','batch','stapeldatei']],[' sein.','',[]]];
+$('gap').innerHTML='<div class="q" style="line-height:2.2">'+GAP.map((g,i)=>esc(g[0])+(g[1]?`<input data-i="${i}" class="btn" style="width:${Math.max(70,g[1].length*11)}px;min-height:32px;padding:2px 6px">`:'')).join('')+'<div class="row"><button class="btn pri" id="gapok">Prüfen</button><button class="btn" id="gapsol">Lösung</button></div><div class="fb" id="gapfb"></div></div>';
+$('gapok').onclick=()=>{let r=0;$('gap').querySelectorAll('input').forEach(inp=>{const g=GAP[+inp.dataset.i];const ok=g[2].includes(inp.value.trim().toLowerCase());if(ok)r++;inp.style.borderColor=ok?'var(--ok)':'var(--bad)'});$('gapfb').textContent=`${r} von ${GAP.length-1} Lücken richtig.`};
+$('gapsol').onclick=()=>{$('gap').querySelectorAll('input').forEach(inp=>{inp.value=GAP[+inp.dataset.i][1]})};
+/* GW 2/4 */
+mc($('q3'),[
+['Was ist der Unterschied zwischen Image und Datensicherung?','Das Image kopiert die ganze Platte, die Datensicherung nur ausgewählte Dateien',['Es gibt keinen','Das Image ist immer verschlüsselt','Die Datensicherung braucht einen Boot-Stick'],''],
+['Du willst mit Ghost ein gespeichertes Image auf die Platte zurückspielen. Welcher Menüpunkt?','Local → Disk → From Image',['Local → Disk → To Image','Local → Partition → To Partition','Options → Restore'],'To Image legt ein Image an, From Image spielt es zurück.'],
+['In Clonezilla siehst du /dev/sda und /dev/sdb. Welche ist die eingebaute Platte?','/dev/sda',['/dev/sdb','/home/partimag','beide'],'sda ist immer die vorhandene, zu sichernde Platte.'],
+['Wofür ist der Befehl chkdsk C: /f nach dem Zurückspielen?','Dateisystem auf C: prüfen und Fehler reparieren',['C: formatieren','Image auf C: kopieren','Treiber installieren'],''],
+['Welche Clonezilla-Option sichert die ganze Platte als Image?','savedisk',['restoredisk','device-device','Enter_shell'],'']]);
+/* Backup-Simulation */
+function bkNew(){const files=['brief.docx','tabelle.xlsx','foto.jpg','notizen.txt','plan.pdf','liste.csv'];const days=['Di','Mi','Do','Fr'];const ch=days.map(()=>shuf(files).slice(0,rnd(1,2)));const k=rnd(1,3);
+ const want=new Set();for(let i=0;i<=k;i++)ch[i].forEach(f=>want.add(f));
+ $('bk').innerHTML=`<table><tr><th>Tag</th><th>Was passiert</th></tr><tr><td>Mo</td><td>volle Sicherung aller 6 Dateien</td></tr>${days.map((d,i)=>`<tr><td>${d}</td><td>geändert: ${ch[i].join(', ')}${i===k?' · <b>abends differentielle Sicherung</b>':''}</td></tr>`).join('')}</table><p class="task">Welche Dateien stecken in der differentiellen Sicherung am ${days[k]}abend?</p><div class="row">${files.map(f=>`<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" value="${f}">${f}</label>`).join('')}</div><div class="row"><button class="btn pri" id="bkok">Prüfen</button><button class="btn" id="bknew">Neue Woche</button></div><div class="fb" id="bkfb"></div>`;
+ $('bkok').onclick=()=>{const sel=new Set([...$('bk').querySelectorAll('input:checked')].map(c=>c.value));const ok=sel.size===want.size&&[...want].every(f=>sel.has(f));$('bkfb').innerHTML=(ok?'✓ Richtig. ':'✗ Nicht ganz. ')+`Die Diff-Sicherung enthält alles, was sich seit der vollen Sicherung am Montag geändert hat: <b>${[...want].join(', ')}</b>. Was am ${days[k]} schon in einer früheren Diff-Sicherung war, kommt trotzdem wieder mit.`};
+ $('bknew').onclick=bkNew}
+bkNew();
+mc($('q5'),[
+['Du willst deinem Praktikumspartner eine Datei schicken, die nur er lesen kann. Womit verschlüsselst du?','mit seinem öffentlichen Schlüssel',['mit seinem privaten Schlüssel','mit deinem privaten Schlüssel','mit deiner Passphrase'],'Nur sein privater Schlüssel passt dann zum Öffnen.'],
+['Womit unterschreibst (signierst) du eine Nachricht?','mit deinem privaten Schlüssel',['mit deinem öffentlichen Schlüssel','mit dem öffentlichen Schlüssel des Empfängers','mit dem Fingerabdruck'],'Prüfen kann die Unterschrift jeder mit deinem öffentlichen Schlüssel.'],
+['Du willst die verschlüsselte Datei später auch selbst wieder öffnen können. Was musst du beim Verschlüsseln zusätzlich auswählen?','deinen eigenen öffentlichen Schlüssel',['nichts, das geht automatisch','deinen privaten Schlüssel','den Schlüssel des Dozenten'],'Die Anleitung sagt: Vergessen Sie nicht, Ihren eigenen Schlüssel mit auszuwählen.'],
+['Warum prüfst du den Fingerabdruck eines importierten Schlüssels auf einem anderen Weg?','Damit du sicher bist, dass der Schlüssel wirklich von dieser Person stammt',['Damit die Datei kleiner wird','Weil sonst Kleopatra abstürzt','Damit der Schlüssel länger gültig ist'],'Ein Angreifer könnte dir sonst seinen eigenen Schlüssel unterschieben.'],
+['Was darfst du NIE weitergeben?','die Sicherheitskopie mit dem privaten Schlüssel',['den exportierten öffentlichen Schlüssel (.asc)','den Fingerabdruck','die verschlüsselte .pgp-Datei'],''],
+['Was bewirkt „PINs im Cache nach 0 Sekunden verfallen lassen“?','Du musst die Passphrase bei jedem Ver- und Entschlüsseln neu eingeben',['Der Schlüssel läuft sofort ab','Die Datei wird nach 0 Sekunden gelöscht','PGP startet schneller'],'']]);
+mc($('q6'),[
+['Was ist die größte Schwachstelle jedes Passwortmanagers?','Wer Hauptpasswort und Datenbank hat, kennt alle Passwörter',['Er speichert Passwörter unverschlüsselt','Er funktioniert nur online','Er kann keine langen Passwörter'],''],
+['Wo legst du die Schlüsseldatei ab?','an einem anderen Ort als die Datenbank, z. B. auf einem externen Medium',['im selben Ordner wie die .kdbx-Datei','im Programmordner von KeePass','gar nicht, man braucht sie nicht'],'Sonst hätte ein Dieb mit einem Griff beide Faktoren.'],
+['Was kann KeeFarce?','Daten aus einer geöffneten KeePass-Datenbank auslesen, wenn jemand lokal an deinem PC ist',['die AES-Verschlüsselung knacken','über das Internet jede Datenbank lesen','Passwörter erraten'],''],
+['Warum benennst du KeePass.exe um?','Weil KeeFarce den laufenden Prozess am Namen erkennt',['Damit das Programm schneller startet','Weil Windows es verlangt','Damit das Sprachpaket geladen wird'],''],
+['Warum reicht normales Löschen bei vertraulichen Dateien nicht?','Windows entfernt nur den Verweis, die Daten bleiben auf der Platte',['Weil der Papierkorb voll ist','Weil die Datei verschlüsselt ist','Normales Löschen reicht immer'],'FileShredder überschreibt die Daten vorher.']]);
+/* PAP-Symbole */
+const PS=[['Start / Ende','<ellipse cx="60" cy="25" rx="52" ry="20"/>','Grenzstelle, abgerundet'],['Anweisung','<rect x="10" y="6" width="100" height="38"/>','Operation, z. B. a = a + 1'],['Ein- / Ausgabe','<polygon points="22,6 110,6 98,44 10,44"/>','Parallelogramm: einlesen, ausgeben'],['Verzweigung','<polygon points="60,2 112,25 60,48 8,25"/>','Raute mit Ja- und Nein-Ausgang'],['Unterprogramm','<rect x="10" y="6" width="100" height="38"/><line x1="20" y1="6" x2="20" y2="44"/><line x1="100" y1="6" x2="100" y2="44"/>','Aufruf eines anderen Ablaufs'],['Pfeil','<line x1="10" y1="25" x2="100" y2="25"/><polygon points="100,19 112,25 100,31" style="fill:currentColor"/>','Ablaufrichtung']];
+$('papsym').innerHTML=PS.map(p=>`<div class="q" style="margin:0;text-align:center"><svg viewBox="0 0 120 50" width="120" height="50" style="fill:none;stroke:currentColor;stroke-width:2">${p[1]}</svg><div><b>${p[0]}</b></div><div style="font-size:14px;color:var(--mute)">${p[2]}</div></div>`).join('');
+/* Struktogramm-Renderer */
+function sg(n){return n.map(x=>{if(x.t==='s')return `<div class="sgs">${x.x}</div>`;
+ if(x.t==='if')return `<div class="sgif"><div class="sgc"><span>${x.c}</span><i>ja</i><b>nein</b></div><div class="sgcols"><div>${sg(x.y)}</div><div>${sg(x.n)}</div></div></div>`;
+ if(x.t==='do')return `<div class="sgloop"><div class="sgbody">${sg(x.b)}</div><div class="sgfoot">${x.c}</div></div>`;
+ if(x.t==='wh')return `<div class="sgloop"><div class="sghead">${x.c}</div><div class="sgbody">${sg(x.b)}</div></div>`;}).join('')}
+const SG1=[{t:'s',x:'Ausgabe Startmeldung'},{t:'do',c:'wiederhole, solange Antwort = „j“',b:[
+ {t:'do',c:'wiederhole, solange jahr &lt; 1583',b:[{t:'s',x:'Ausgabe „Jahreszahl eingeben:“, Einlesen jahr'},{t:'if',c:'jahr &lt; 1583',y:[{t:'s',x:'Ausgabe „Gregorianischer Kalender gilt nicht“'}],n:[{t:'s',x:'∅'}]}]},
+ {t:'if',c:'jahr % 400 == 0',y:[{t:'s',x:'schaltjahr = wahr'}],n:[{t:'if',c:'jahr % 100 == 0',y:[{t:'s',x:'schaltjahr = falsch'}],n:[{t:'if',c:'jahr % 4 == 0',y:[{t:'s',x:'wahr'}],n:[{t:'s',x:'falsch'}]}]}]},
+ {t:'s',x:'Ausgabe jahr und Ergebnis'},{t:'s',x:'Ausgabe „Noch ein Jahr? (j/n)“, Einlesen Antwort'}]},{t:'s',x:'Ausgabe Schlussmeldung'}];
+$('sg1').innerHTML=`<div class="sgwrap"><div class="sg">${sg(SG1)}</div></div><p class="tip" style="font-size:14px">Auf dem Handy kannst du das Struktogramm seitlich wischen.</p>`;
+/* ggT-Schreibtischtest */
+let G=null;function gReset(){const a=Math.max(1,parseInt($('ga').value)||1),b=Math.max(1,parseInt($('gb').value)||1);G={a,b,lines:[`Start:  a = ${a}, b = ${b}`]};$('gout').textContent=G.lines.join('\n')}
+$('gstep').onclick=()=>{if(!G)gReset();if(G.a===G.b){if(!G.end){G.lines.push(`a = b, Schleife endet → ggT = ${G.a}`);G.end=1}}else if(G.a>G.b){G.lines.push(`a > b → a = ${G.a} − ${G.b} = ${G.a-G.b}`);G.a-=G.b}else{G.lines.push(`b > a → b = ${G.b} − ${G.a} = ${G.b-G.a}`);G.b-=G.a}$('gout').textContent=G.lines.join('\n')};
+$('greset').onclick=gReset;$('ga').onchange=gReset;$('gb').onchange=gReset;gReset();
+mc($('q7'),[
+['„Lies a ein. Wiederhole das Einlesen, bis a ≠ 0 ist.“ Welche Steuerung?','fußgesteuerte Schleife',['kopfgesteuerte Schleife','Zählschleife','Auswahlanweisung'],'Erst einlesen, dann prüfen: läuft mindestens einmal.'],
+['„Berechne die ersten 100 Folgeglieder.“','Zählschleife',['fußgesteuerte Schleife','Verzweigung','Auswahlanweisung'],'Die Anzahl der Durchläufe steht vorher fest.'],
+['„Je nach Rechenzeichen (+, −, ·, :) die passende Rechnung ausführen.“','Auswahlanweisung',['Zählschleife','fußgesteuerte Schleife','Unterprogramm'],'Ein Wert, mehrere Zweige. In der Hangman- und ISBN-Aufgabe steht dazu sogar „keine bedingte Anweisung verwenden“.'],
+['„Solange a ≠ b ist, ziehe die kleinere von der größeren Zahl ab.“','kopfgesteuerte Schleife',['fußgesteuerte Schleife','Zählschleife','Auswahlanweisung'],'Wenn a schon gleich b ist, läuft sie 0-mal.'],
+['Welches PAP-Symbol nimmst du für „Zahl x einlesen“?','Parallelogramm (Ein-/Ausgabe)',['Rechteck (Anweisung)','Raute (Verzweigung)','Oval (Start/Ende)'],''],
+['Als was speicherst du dein EasyCode-Struktogramm im Praktikum und in der Klausur?','als Java-Quelldatei in e:\\$daten\\$deinname',['als .pap-Datei','als PDF auf dem Desktop','gar nicht, nur zeigen'],'PAP-Designer-Lösungen speicherst du dagegen als .pap.']]);
+/* Zahlensysteme */
+const D='0123456789ABCDEF';
+const toB=(n,b)=>n.toString(b).toUpperCase();
+const ZM=[['d2b','dezimal → dual'],['d2h','dezimal → hex'],['b2d','dual → dezimal'],['b2h','dual → hex'],['add','Addition dual'],['sub','Subtraktion mit Komplement'],['div','Division mit Komplement']];
+let zm=st.zm||'d2b',Z=null;
+$('zmodes').innerHTML=ZM.map(m=>`<button class="btn" data-m="${m[0]}" aria-pressed="${m[0]===zm}">${m[1]}</button>`).join('');
+$('zmodes').querySelectorAll('button').forEach(b=>b.onclick=()=>{zm=b.dataset.m;st.zm=zm;save();$('zmodes').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));zNew()});
+const pad=(s,n)=>s.padStart(n,'0');
+const C=['ca','cb','cc','cd'];const col=(i,x)=>`<span class="${C[i%4]}">${x}</span>`;
+function divTable(n,b){let r=[],x=n,i=0;while(x>0){r.push(`${x} : ${b} = ${Math.floor(x/b)}  Rest ${col(i,D[x%b])}`);x=Math.floor(x/b);i++}return r.join('\n')+`\nReste von unten nach oben: ${[...Array(i)].map((_,k)=>col(i-1-k,D[Math.floor(n/Math.pow(b,i-1-k))%b])).join('')}`}
+function zNew(){const m=zm;let q,a,w;
+ if(m==='d2b'){const n=rnd(20,250);q=`Wandle ${n} in eine Dualzahl um.`;a=toB(n,2);w=divTable(n,2)}
+ if(m==='d2h'){const n=rnd(100,4000);q=`Wandle ${n} in eine Hexadezimalzahl um.`;a=toB(n,16);w=divTable(n,16)}
+ if(m==='b2d'){const n=rnd(20,250),s=toB(n,2);q=`Wandle ${s}₂ in eine Dezimalzahl um.`;a=String(n);const parts=[...s].map((c,i)=>c==='1'?Math.pow(2,s.length-1-i):0).filter(v=>v);w=[...s].map((c,i)=>`${c}·2^${s.length-1-i}`).join(' + ')+'\n= '+parts.map((v,i)=>col(i,v)).join(' + ')+` = ${n}`}
+ if(m==='b2h'){const n=rnd(60,4000),s=toB(n,2);q=`Wandle ${s}₂ per Blockbildung in eine Hexadezimalzahl um.`;a=toB(n,16);const L=Math.ceil(s.length/4)*4,p=pad(s,L);const bl=p.match(/.{4}/g);w='Von rechts in 4er-Blöcke teilen, links mit Nullen auffüllen:\n'+bl.map((x,i)=>col(i,x)).join(' ')+'\n'+bl.map((x,i)=>col(i,(parseInt(x,2)+'').padStart(2,' ')+'→'+D[parseInt(x,2)])).join('  ')+`\n= ${a}₁₆`}
+ if(m==='add'){const x=rnd(10,120),y=rnd(10,120),s1=toB(x,2),s2=toB(y,2),r=toB(x+y,2),L=r.length;q=`Rechne ${s1}₂ + ${s2}₂ im Dualsystem.`;a=r;
+  let c=0,cs='';const A=pad(s1,L),B=pad(s2,L);for(let i=L-1;i>=0;i--){const t=+A[i]+ +B[i]+c;cs=(c?'1':' ')+cs;c=t>>1}
+  w=`Überträge  ${cs}\n           ${A}\n         + ${B}\n         ${'─'.repeat(L+2)}\n           ${r}\nProbe: ${x} + ${y} = ${x+y}`}
+ if(m==='sub'){const n=rnd(5,8),x=rnd(Math.pow(2,n-1),Math.pow(2,n)-1),y=rnd(3,x-1),A=toB(x,2),L=A.length,B=pad(toB(y,2),L),inv=[...B].map(c=>c==='1'?'0':'1').join(''),K=pad(toB(Math.pow(2,L)-y,2),L),R=toB(x+Math.pow(2,L)-y,2),res=R.slice(-L);
+  q=`Rechne ${A}₂ − ${toB(y,2)}₂ durch Addition des Komplements.`;a=String(parseInt(res,2).toString(2));
+  w=`1. Subtrahend auf ${L} Stellen:  ${col(0,B)}\n2. umdrehen:                 ${inv}\n   plus 1 = Komplement:      ${col(1,K)}\n3. Minuend + Komplement:\n     ${A}\n   + ${col(1,K)}\n   ${'─'.repeat(L+3)}\n    ${R.length>L?col(2,'(1)')+res:res}\n4. Übertrag links weglassen → ${res}₂ = ${parseInt(res,2)}\nProbe: ${x} − ${y} = ${x-y}`}
+ if(m==='div'){let y=rnd(2,7),qq=rnd(2,5),rr=rnd(0,y-1),x=y*qq+rr;while(x<8){qq++;x=y*qq+rr}const A=toB(x,2),L=A.length,M=Math.pow(2,L),K=M-y,Ks=pad(toB(K,2),L);
+  q=`Rechne ${A}₂ : ${toB(y,2)}₂ durch mehrfache Addition des Komplements. Gib Quotient und Rest an (z. B. 101 R 1).`;
+  let cur=x,lines=[`Divisor ${pad(toB(y,2),L)} → Komplement auf ${L} Stellen: ${col(1,Ks)}`,`Übertrag | Zwischenergebnis`,`         | ${A}`],cnt=0,last=x;
+  while(true){const s=cur+K;const carry=s>=M;const v=s%M;lines.push(`${carry?col(2,'   1    '):'   0    '} | ${pad(toB(v,2),L)}${carry?'':'   ← kein Übertrag: Schluss'}`);if(!carry)break;cnt++;last=v;cur=v}
+  a=toB(cnt,2)+' R '+toB(last,2);lines.push(`Quotient = Anzahl der Überträge = ${cnt} = ${toB(cnt,2)}₂, Rest = letzte Zeile mit Übertrag = ${toB(last,2)}₂ = ${last}`,`Probe: ${x} : ${y} = ${qq} Rest ${rr}`);w=lines.join('\n')}
+ Z={a,w};$('zq').textContent=q;$('za').value='';$('zfb').textContent='';$('zway').hidden=true;$('zway').innerHTML=w}
+const norm=s=>s.toUpperCase().replace(/\s+/g,' ').replace(/₂|₁₆/g,'').trim().replace(/^0+(?=[0-9A-F])/,'').replace(/ R 0+(?=[01])/,' R ');
+$('zok').onclick=()=>{const v=norm($('za').value);if(!v)return;const ok=v===norm(Z.a);$('zfb').innerHTML=ok?'✓ Richtig!':`✗ Richtig wäre <code>${Z.a}</code>. Schau dir den Lösungsweg an.`;if(!ok)$('zway').hidden=false};
+$('za').onkeydown=e=>{if(e.key==='Enter')$('zok').click()};
+$('zsol').onclick=()=>{$('zway').hidden=!$('zway').hidden};$('znext').onclick=zNew;zNew();
+const Z3=[
+['Aufgabe 1: in Dezimalzahlen umwandeln: FFFF₁₆, 7777₈, 1111₂, 99X, 231₈, 10011001B, 20ACX, 20254₈, 10000010101100₂','65535 · 4095 · 15 · 153 · 153 · 153 · 8364 · 8364 · 8364. X am Ende heißt hexadezimal, B heißt dual. Der Prof hat die Zahlen absichtlich so gewählt, dass immer drei denselben Wert haben (8364 = 20AC₁₆ ist übrigens der Unicode des €-Zeichens).'],
+['Aufgabe 2: 182,15234375 als Dual-, Oktal- und Hexadezimalzahl','10110110,00100111₂ = 266,116₈ = B6,27₁₆. Kontrolle per Blockbildung: 1011 0110 , 0010 0111 → B 6 , 2 7.'],
+['Aufgabe 3: 174,74609375','10101110,10111111₂ = 256,576₈ = AE,BF₁₆'],
+['Aufgabe 4: 11011,0110101₂ in oktal, dezimal, hex','33,324₈ = 27,4140625 = 1B,6A₁₆. Nachkomma-Blöcke füllst du rechts mit Nullen auf: 0110 1010 → 6A.'],
+['Aufgabe 5: 1010111,1011011₂','127,554₈ = 87,7109375 = 57,B6₁₆'],
+['Aufgabe 8: 110010₂ + 110₂, 11100₂ + 11100₂, 11110₂ + 11010₂','jeweils 111000₂ (= 56). Gemein: drei Aufgaben, ein Ergebnis.'],
+['Aufgabe 9: 15 · 7, 23 · 13, 54 · 26 dual','1111 · 111 = 1101001₂ (105) · 10111 · 1101 = 100101011₂ (299) · 110110 · 11010 = 10101111100₂ (1404)'],
+['Aufgabe 11: 110011₂ : 10001₂, 10100₂ : 11₂, 1111₂ : 10₂','11₂ Rest 0 (51 : 17 = 3) · 110₂ Rest 10₂ (20 : 3 = 6 R 2) · 111₂ Rest 1 (15 : 2 = 7 R 1)'],
+['Aufgabe 12: Komplement von 19, 27, 93, 184','19 = 10011 → 01101 · 27 = 11011 → 00101 · 93 = 1011101 → 0100011 · 184 = 10111000 → 01001000 (jeweils auf die eigene Stellenzahl)'],
+['Aufgabe 13: 10111000₂ − 1011101₂ mit Komplement','Subtrahend auf 8 Stellen: 01011101, Komplement 10100011. 10111000 + 10100011 = (1)01011011 → 1011011₂ = 91 (184 − 93).'],
+['Aufgabe 14: 100111₂ : 1101₂ mit Komplement','Komplement von 001101 auf 6 Stellen: 110011. Drei Additionen mit Übertrag, Rest 000000 → Quotient 11₂ = 3, Rest 0 (39 : 13).']];
+$('z3').innerHTML=Z3.map(z=>`<details><summary>${z[0]}</summary><p>${z[1]}</p></details>`).join('');
+/* KANF */
+let KT=null;
+function kNew(){const e=[...Array(8)].map(()=>Math.random()<.45?1:0);if(!e.includes(1))e[rnd(0,7)]=1;KT={e,sel:new Set()};
+ $('kt').innerHTML=`<table style="max-width:420px"><tr><th>A</th><th>B</th><th>C</th><th>E</th><th></th></tr>${e.map((v,i)=>`<tr data-i="${i}" style="cursor:pointer"><td>${i>>2&1}</td><td>${i>>1&1}</td><td>${i&1}</td><td><b>${v}</b></td><td class="kb"></td></tr>`).join('')}</table>`;
+ $('kt').querySelectorAll('tr[data-i]').forEach(tr=>tr.onclick=()=>{const i=+tr.dataset.i;KT.sel.has(i)?KT.sel.delete(i):KT.sel.add(i);tr.style.background=KT.sel.has(i)?'light-dark(#fff3c4,#3a3315)':''});$('kfb').textContent=''}
+const mint=i=>'('+[['A',i>>2&1],['B',i>>1&1],['C',i&1]].map((p,k)=>col(k,(p[1]?'':'¬')+p[0])).join(' ∧ ')+')';
+$('kok').onclick=()=>{const want=KT.e.map((v,i)=>v?i:-1).filter(i=>i>=0);const ok=want.length===KT.sel.size&&want.every(i=>KT.sel.has(i));
+ $('kt').querySelectorAll('tr[data-i]').forEach(tr=>{const i=+tr.dataset.i;tr.querySelector('.kb').innerHTML=KT.e[i]?mint(i):''});
+ $('kfb').innerHTML=(ok?'✓ Richtig, genau die Zeilen mit E = 1. ':'✗ In die KANF gehören genau die Zeilen mit E = 1. ')+'<br>KANF: '+want.map(mint).join(' ∨ ')};
+$('knext').onclick=kNew;kNew();
+const B4=[
+['Aufgabe 1: „Es wird warm, wenn die Sonne scheint.“ und „Man muss nicht arbeiten, wenn man frei hat oder krank ist.“','A = Sonne scheint, B = es wird warm: A ⇒ B. G = frei, H = krank, D = muss arbeiten: (G ∨ H) ⇒ ¬D. Das „wenn“ zeigt auf die Bedingung, die kommt links vom ⇒.'],
+['Aufgabe 3a: Vereinfache A ∧ (A ∨ C) ∨ B ∧ (C ∨ B) ∨ C ∧ (A ∨ C)','A ∨ B ∨ C. Grund: Absorption, A ∧ (A ∨ C) = A (wenn A wahr sein muss, ist „A oder C“ sowieso erfüllt). Genauso B ∧ (C ∨ B) = B und C ∧ (A ∨ C) = C.'],
+['Aufgabe 3b: (A ⇒ B) ∧ (B ⇒ C) ⇒ (¬A ∨ C)','Immer wahr (1). Das ist die Kettenregel: aus A ⇒ B und B ⇒ C folgt A ⇒ C, und A ⇒ C ist dasselbe wie ¬A ∨ C.'],
+['Aufgabe 4a: KANF von ¬(A ∨ B) ∧ (C ∨ ¬A)','Wahr nur bei A = 0, B = 0 (C egal): (¬A ∧ ¬B ∧ ¬C) ∨ (¬A ∧ ¬B ∧ C). Vereinfacht: ¬A ∧ ¬B.'],
+['Aufgabe 6: Schaltung aus drei ODER-Gattern mit Negationen','Ausdruck ¬X₁ ∨ (¬X₁ ∨ X₂) ∨ ¬(X₁ ∨ ¬X₂), vereinfacht ¬X₁ ∨ X₂.'],
+['Aufgabe 7: (A ↓ (B ↓ C)) | (B | (A ↓ B)) nur mit ¬, ∧, ∨','A ∨ ¬(B ∨ C)'],
+['Aufgabe 9: KANF aus der Tabelle (E = 1 bei 000, 010, 101, 111)','(¬A ∧ ¬B ∧ ¬C) ∨ (¬A ∧ B ∧ ¬C) ∨ (A ∧ ¬B ∧ C) ∨ (A ∧ B ∧ C). B ist egal, darum vereinfacht: A ∧ C ∨ ¬(A ∨ C), also „A und C sind gleich“.'],
+['Aufgabe 10: Volladdierer rechnet 11₂ + 01₂, zweite Stelle','Eingänge E₁ = 1, E₂ = 0, Übertrag von rechts 1. Erster HA: S = 1, C = 0. Zweiter HA: S = 0, C = 1. ODER der Überträge: C = 1. Ergebnis der Stelle 0, Übertrag 1, also 11 + 01 = 100.']];
+$('b4').innerHTML=B4.map(z=>`<details><summary>${z[0]}</summary><p>${z[1]}</p></details>`).join('');
+/* Testat-Probe */
+const POOL=[...Q1,...[
+['Wie heißt die Konsolbox offiziell?','Eingabeaufforderung',['Terminal-Fenster','PowerShell','Explorer'],''],
+['Welcher Befehl zeigt den Verzeichnisbaum?','tree',['dir','cd','type'],''],
+['Welcher Befehl kopiert ganze Verzeichnisse?','xcopy',['copy','move','md'],''],
+['Ereignis-ID der Meldung „Application Error“?','1000',['1001','404','0xc0000005'],'1001 ist Windows Error Reporting.'],
+['Was zeigt der Ausnahmecode 0xc0000005?','eine Zugriffsverletzung',['einen Netzwerkfehler','eine volle Festplatte','einen falschen Benutzernamen'],''],
+['Wie siehst du den Return Value eines Programms?','indem du es in der Konsolbox startest',['im Eigenschaften-Fenster','in der Ereignisanzeige','gar nicht'],''],
+['Was sichert eine differentielle Sicherung?','alles, was sich seit der letzten vollen Sicherung geändert hat',['nur Änderungen seit gestern','immer alle Dateien','nur neue Ordner'],''],
+['Wohin gehört eine Datensicherung nicht?','auf denselben Datenträger wie die Originaldaten',['auf eine USB-Platte','auf eine Netzwerkfreigabe','auf ein Band'],''],
+['Wie heißt das Mini-Windows, das Ghost vom USB-Stick startet?','Windows PE',['Windows Safe Mode','Clonezilla','BIOS'],''],
+['Welche Platte ist in Clonezilla immer die eingebaute?','/dev/sda',['/dev/sdb','/dev/sdc','/home/partimag'],'']],];
+const POOL2=[...POOL,
+['Womit verschlüsselst du eine Datei für deinen Partner?','mit seinem öffentlichen Schlüssel',['mit seinem privaten Schlüssel','mit deinem privaten Schlüssel','mit seinem Fingerabdruck'],''],
+['Womit signierst du?','mit deinem privaten Schlüssel',['mit deinem öffentlichen Schlüssel','mit dem öffentlichen Schlüssel des Empfängers','mit der Schlüsseldatei von KeePass'],''],
+['Was ist eine fußgesteuerte Schleife?','eine Schleife, die mindestens einmal läuft und am Ende prüft',['eine Schleife mit fester Anzahl Durchläufe','eine Schleife, die vorher prüft','eine Verzweigung mit zwei Zweigen'],''],
+['A ⇒ B ist gleichwertig zu …','¬A ∨ B',['A ∧ B','¬A ∧ B','A ∨ ¬B'],''],
+['A | A (Sheffer) ergibt …','¬A',['A','1','0'],''],
+['Welche Zeilen einer Wahrheitstabelle gehören in die KANF?','alle mit Ergebnis 1',['alle mit Ergebnis 0','nur die erste','alle'],''],
+['Was bedeutet das Schaltzeichen ≥1?','ODER',['UND','NICHT','XOR'],''],
+['Wie liest du die Reste bei der Umwandlung dezimal → dual?','von unten nach oben',['von oben nach unten','in beliebiger Reihenfolge','nur den letzten Rest'],''],
+['Wie viele Bits fasst du bei der Umwandlung dual → hex zu einem Block zusammen?','4',['3','2','8'],'3 Bits für oktal.'],
+['Was musst du am Ende jedes Praktikums für die Anwesenheit nennen?','die zuletzt bearbeitete Aufgabe',['deine Note','deine Telefonnummer','den Rechnernamen'],''],
+['Ab wie viel Minuten Verspätung kommst du nicht mehr ins Praktikum?','mehr als 15',['mehr als 5','mehr als 30','es gibt keine Grenze'],''],
+['Wie viele Praktikumstermine darfst du unentschuldigt verpassen?','höchstens 3',['keinen','höchstens 1','beliebig viele'],''],
+['Was überschreibt FileShredder?','die Daten der Datei, bevor sie gelöscht wird',['nur den Dateinamen','den Papierkorb','die ganze Festplatte'],''],
+['Wo speicherst du die KeePass-Datenbank?','nicht im Programmordner, z. B. E:\\$daten\\KeePassSafe',['im Programmordner D:\\KeePass2.50','auf dem Desktop','im Ordner Languages'],'']];
+function tpGo(){const qs=shuf(POOL2).slice(0,15);const el=$('tp');let r=0,n=0;el.onans=ok=>{n++;if(ok)r++;$('tpsc').textContent=`${r} von ${n} richtig`;if(n===15){const p=Math.round(r/15*100);$('tpsc').textContent=`${r} von 15 richtig (${p} %)`+(p>=80?' · stark!':' · schau dir die falschen Abschnitte nochmal an');st.tp=p;save()}};mc(el,qs);
+ const extra=document.createElement('div');extra.innerHTML='<h3>Dazu drei Rechenaufgaben</h3><p>Nimm den Übungsgenerator in Abschnitt 8 und rechne je eine Aufgabe „dezimal → dual“, „Subtraktion mit Komplement“ und „Division mit Komplement“. Danach eine KANF-Tabelle in Abschnitt 9.</p>';el.appendChild(extra);$('tpsc').textContent=st.tp!=null?`letztes Ergebnis: ${st.tp} %`:''}
+$('tpgo').onclick=tpGo;tpGo();
+</script>
+</body>
+</html>
