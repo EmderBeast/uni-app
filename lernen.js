@@ -290,7 +290,10 @@ function renderDock(){const s=sess(),v=document.body.dataset.v;const on=active(s
 function renderAll(){renderCard();renderDock()}
 
 /* ---------- Ereignisse ---------- */
-function onClick(e){const b=e.target.closest('[data-l]');if(!b)return;const a=b.dataset.l;const s=sess();const x=s&&cur(s);
+function onClick(e){const tg=e.target&&e.target.closest?e.target:e.target&&e.target.parentElement;const b=tg&&tg.closest('[data-l]');if(!b)return;const a=b.dataset.l;let s=sess();
+ // Vorschau ohne gestartete Sitzung: Weiter/Überspringen/Los starten die Sitzung jetzt (sonst passierte nichts)
+ if(!s&&/^(next|skip|go)$/.test(a)){s=preview();if(!s.t0)s.t0=Date.now();pv=null;save(s);timerFor(cur(s))}
+ const x=s&&cur(s);
  if(a==='start'||a==='resume'){e.preventDefault();resume();return}
  if(a==='open'||a==='session'){location.hash='#lernen';return}
  if(a==='go'&&x){open(x,false);return}
@@ -313,7 +316,11 @@ function onClick(e){const b=e.target.closest('[data-l]');if(!b)return;const a=b.
  if(a==='gsame'){if(c.no>=MAXNO){c.ph='done';saveCK();recordCk(x,c);render();return}newGen(c,true);saveCK();render();setTimeout(()=>{const i=host.querySelector('.ln-f input');i&&i.focus()},30);return}
  if(a==='ckmore'){c.ph='gen';newGen(c,false);saveCK();render();return}
  if(a==='trainer'){U.trainerPin&&U.trainerPin(b.dataset.mg);return}}
-document.addEventListener('click',e=>{if(e.target.closest('#lern,#v-lernen,#ldock'))onClick(e)});
+// Diagnose (15.12.): Klicks und Fehler der Lernsitzung in sync/dbg festhalten
+const dbg=(o)=>{try{U.write('sync/dbg',{...o,at:Date.now(),ua:navigator.userAgent.slice(0,120)})}catch(x){}};
+addEventListener('error',ev=>dbg({err:String(ev.message||ev.error),src:(ev.filename||'').split('/').pop()+':'+ev.lineno}));
+document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.target:e.target&&e.target.parentElement;if(!t||!t.closest('#lern,#v-lernen,#ldock'))return;const b=t.closest('[data-l]');
+ try{onClick(e);dbg({a:b&&b.dataset.l,ok:1,i:(sess()||{}).i})}catch(err){dbg({a:b&&b.dataset.l,err:String(err&&err.message||err),st:String(err&&err.stack||'').slice(0,300)});U.toast('Fehler: '+(err&&err.message||err))}});
 host&&host.addEventListener('submit',e=>{const f=e.target.closest('[data-ckf]');if(!f)return;e.preventDefault();const s=sess(),x=s&&cur(s);if(x&&x.k==='chk')ckSubmit(x,f)});
 addEventListener('keydown',e=>{if(!host||!host.classList.contains('on'))return;if(e.key!=='Enter'||e.ctrlKey||e.metaKey)return;const tg=document.activeElement&&document.activeElement.tagName;if(/INPUT|TEXTAREA|SELECT|BUTTON|A/.test(tg))return;
  const b=host.querySelector('[data-l="gnext"],[data-l="gsame"],[data-l="m2gen"],[data-l="mnext"]');if(b){e.preventDefault();b.click()}});
