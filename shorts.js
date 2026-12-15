@@ -113,6 +113,7 @@ body.shon #shl{display:block}
 .sl.vy .mid,.sl.vo .mid{padding-right:18px}
 .sl video.pv{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;object-fit:contain;border-radius:0;background:transparent}
 .sl.vp .bg{opacity:.35}
+.sl .needsnd{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:4;background:rgba(0,0,0,.65);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:10px 16px;font-weight:700;font-size:15px;display:none}.sl.nsnd .needsnd{display:block}
 .sl .pbar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.2);z-index:3}.sl .pbar i{display:block;height:100%;width:0;background:#fff}
 .sl.vp .meta{background:linear-gradient(transparent,rgba(0,0,0,.55));padding-top:24px}
 .sl .kind{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;opacity:.85;margin-bottom:10px}
@@ -159,7 +160,7 @@ body.shon #shl{display:block}
 `;document.head.appendChild(css);
 host.innerHTML=`<div id="shl" role="dialog" aria-label="Lern-Shorts"><div id="shtop"><nav class="chips" id="shchips" aria-label="Filter"></nav><button class="x" id="shx" aria-label="Shorts schließen">✕</button></div><div id="shf" tabindex="-1"></div></div>`;
 const feed=document.getElementById('shf'),chips=document.getElementById('shchips');
-let mode='fy',list=[],cur=-1,timers={},lastV='heute',obs=null,sound=false;
+let mode='fy',list=[],cur=-1,timers={},lastV='heute',obs=null,sound=localStorage.getItem('shsnd')!=='0';
 
 function bgOf(b){const c=HEX[b.k]||'#3b74e0';return `background:radial-gradient(120% 80% at 20% 10%,${c},transparent 70%),radial-gradient(120% 90% at 90% 100%,${c}99,#000 75%)`}
 function metaHTML(it){const b=it.b;return `<div class="meta"><span class="chip" style="background:${HEX[b.k]}">${esc(SN[b.k])}</span>${it.ty==='q'?'<span class="chip" style="background:rgba(255,255,255,.2)">Frage</span>':''}
@@ -167,7 +168,8 @@ function metaHTML(it){const b=it.b;return `<div class="meta"><span class="chip" 
 function railHTML(it){const more=it.b.k==='m'&&U.LS&&U.LS[it.b.src]&&it.b.key!=='m|_sym'?U.LS[it.b.src]:(it.ty==='s'?'#karten/lexikon':'lernvideos.html#'+it.b.k);
  return `<div class="rail"><div><button data-fav class="${isFav(it.id)?'on':''}" aria-label="Merken">♥</button><small>Merken</small></div>
  ${it.ty==='q'?'':`<div><button data-seen class="${isSeen(it)?'on':''}" aria-label="Als gesehen markieren">✓</button><small>Gesehen</small></div>`}
- ${it.ty==='y'&&HANDY?`<div><button data-snd aria-label="Ton an oder aus">${sound?'🔊':'🔇'}</button><small>Ton</small></div>`:''}
+ ${(it.ty==='y'&&HANDY)||it.ty==='p'?`<div><button data-snd aria-label="Ton an oder aus">${sound?'🔊':'🔇'}</button><small>Ton</small></div>`:''}
+ ${it.ty==='p'?`<div><a href="folien.html#${esc(it.f.replace(/^shorts\/|\.mp4$/g,''))}" aria-label="Folie dazu mit Seitenzahl">📄</a><small>Folie</small></div>`:''}
  <div><a href="${esc(more)}" ${more.startsWith('http')?'target="_blank" rel="noopener"':''} aria-label="Mehr dazu">↗</a><small>Mehr</small></div></div>`}
 function bodyHTML(it){
  if(it.ty==='p')return '';
@@ -180,12 +182,12 @@ function bodyHTML(it){
  if(it.ty==='q'){const q=it.q,ord=it.ord||(it.ord=shuffle(q.o.map((_,i)=>i)));
   return `<div class="kind">❓ Kurze Frage${it.fresh?' · zu dem, was du gerade gesehen hast':''}</div><h3>${md(q.q)}</h3><div class="opts">${ord.map(i=>`<button data-o="${i}">${md(q.o[i])}</button>`).join('')}</div><div class="fb" hidden></div>`}
  return ''}
-function slideHTML(it,n){it.n=n;return `<section class="sl v${it.ty}" data-i="${n}"><div class="bg" style="${bgOf(it.b)}"></div>${it.ty==='p'?`<video class="pv" muted playsinline loop preload="none" src="${esc(it.f)}#t=0.1" aria-label="${esc(it.ti)}"></video><div class="pbar"><i></i></div>`:''}<div class="mid">${bodyHTML(it)}</div>${metaHTML(it)}${railHTML(it)}<div class="tap" aria-hidden="true">▶</div></section>`}
+function slideHTML(it,n){it.n=n;return `<section class="sl v${it.ty}" data-i="${n}"><div class="bg" style="${bgOf(it.b)}"></div>${it.ty==='p'?`<video class="pv" muted playsinline loop preload="none" src="${esc(it.f)}#t=0.1" aria-label="${esc(it.ti)}"></video><div class="pbar"><i></i></div><button class="needsnd" data-unmute>🔊 Tippen für Ton</button>`:''}<div class="mid">${bodyHTML(it)}</div>${metaHTML(it)}${railHTML(it)}<div class="tap" aria-hidden="true">▶</div></section>`}
 function endHTML(){const n=list.filter(it=>!isSeen(it)&&it.ty!=='q').length;
  return `<section class="sl end" data-end><div class="bg" style="background:radial-gradient(circle at 50% 30%,#7c3aed,#000 70%)"></div><div class="mid"><div class="sym">🎉</div><h3>${mode==='fav'?'Das waren alle gemerkten Clips':'Für diesen Filter hast du alles durch'}</h3><div class="txt">${mode==='fav'?'Merke dir Clips mit dem Herz, dann landen sie hier.':'Neues kommt, sobald der Lernplan das nächste Thema erreicht. Oder wähle oben ein anderes Fach.'}</div><button data-again>Von vorn, mit schon Gesehenem</button></div></section>`}
 let withSeen=false;
 function render(){const r=build(mode);list=withSeen?r.out.concat(r.rest):r.out;if(!list.length&&r.rest.length&&mode!=='fav'){list=r.rest}
- chips.innerHTML=[['fy','Für dich'],...K.map(k=>[k,SN[k]]),['fav','♥ Gemerkt']].map(([k,n])=>`<a href="#shorts${k==='fy'?'':'/'+k}" class="${k===mode?'on':''}">${esc(n)}<span class="n"></span></a>`).join('');
+ chips.innerHTML=[['fy','Für dich'],...K.map(k=>[k,SN[k]]),['fav','♥ Gemerkt']].map(([k,n])=>`<a href="#shorts${k==='fy'?'':'/'+k}" class="${k===mode?'on':''}">${esc(n)}<span class="n"></span></a>`).join('')+'<a href="folien.html">📄 Folie + Video</a>';
  stopAll();cur=-1;feed.innerHTML=list.map(slideHTML).join('')+endHTML();feed.scrollTop=0;observe();updCount();
  if(!localStorage.getItem('shhint')){const h=document.createElement('div');h.id='shhint';h.textContent='Nach oben wischen ↑';document.getElementById('shl').appendChild(h);
   const off=()=>{h.remove();try{localStorage.setItem('shhint','1')}catch(e){}feed.removeEventListener('scroll',off)};feed.addEventListener('scroll',off,{passive:true});setTimeout(()=>h.remove(),6000)}}
@@ -196,7 +198,8 @@ function slEl(n){return feed.querySelector(`.sl[data-i="${n}"]`)}
 function stopAll(){Object.values(timers).forEach(clearTimeout);timers={};feed.querySelectorAll('video').forEach(v=>{try{v.pause()}catch(e){}});feed.querySelectorAll('.yt').forEach(y=>y.innerHTML='')}
 function activate(n){if(n===cur)return;const prev=slEl(cur);if(prev){const v=prev.querySelector('video');v&&v.pause();const y=prev.querySelector('.yt');if(y)y.innerHTML='';prev.classList.remove('paused')}
  Object.values(timers).forEach(clearTimeout);timers={};cur=n;if(n<0)return;const it=list[n],el=slEl(n);if(!it||!el)return;
- if(it.ty==='o'||it.ty==='p'){const v=el.querySelector('video'),bar=el.querySelector('.vbar i,.pbar i');v.muted=true;v.play().catch(()=>el.classList.add('paused'));
+ if(it.ty==='o'||it.ty==='p'){const v=el.querySelector('video'),bar=el.querySelector('.vbar i,.pbar i');v.currentTime=0;v.muted=!(it.ty==='p'&&sound);el.classList.remove('nsnd');
+  v.play().catch(()=>{if(!v.muted){v.muted=true;v.play().then(()=>el.classList.add('nsnd')).catch(()=>el.classList.add('paused'))}else el.classList.add('paused')});
   v.ontimeupdate=()=>{if(v.duration){bar.style.width=(v.currentTime/v.duration*100)+'%';if(v.currentTime>v.duration*.8)seenNow(it)}}}
  else if(it.ty==='y'&&HANDY){const y=el.querySelector('.yt');y.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(it.vid)}?autoplay=1&mute=${sound?0:1}&playsinline=1&rel=0&modestbranding=1&enablejsapi=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="${esc(it.ti)}"></iframe>`;
   timers.s=setTimeout(()=>seenNow(it),25000)}
@@ -221,7 +224,9 @@ feed.addEventListener('click',e=>{const sl=e.target.closest('.sl');if(!sl)return
  const n=+sl.dataset.i,it=list[n];if(!it)return;
  const fb=e.target.closest('[data-fav]');if(fb){const on=!isFav(it.id);put('H',it.id,on?Date.now():-Date.now());fb.classList.toggle('on',on);U.toast&&U.toast(on?'Gemerkt ♥ (Filter „Gemerkt“)':'Nicht mehr gemerkt');return}
  const sb=e.target.closest('[data-seen]');if(sb){if(isSeen(it)){put('S',it.id,-Date.now());sb.classList.remove('on');if(it.vid){delete LV[it.vid];try{localStorage.setItem('lernVideos',JSON.stringify(LV))}catch(x){}}updCount()}else seenNow(it);return}
- const snd=e.target.closest('[data-snd]');if(snd){sound=!sound;feed.querySelectorAll('[data-snd]').forEach(b=>b.textContent=sound?'🔊':'🔇');
+ if(e.target.closest('[data-unmute]')){const v=sl.querySelector('video.pv');if(v){v.muted=false;v.play().catch(()=>{})}sl.classList.remove('nsnd');return}
+ const snd=e.target.closest('[data-snd]');if(snd){sound=!sound;try{localStorage.setItem('shsnd',sound?'1':'0')}catch(x){}feed.querySelectorAll('[data-snd]').forEach(b=>b.textContent=sound?'🔊':'🔇');
+  const pv=sl.querySelector('video.pv');if(pv){pv.muted=!sound;sl.classList.remove('nsnd');if(sound&&pv.paused){pv.play().catch(()=>{});sl.classList.remove('paused')}}
   const f=sl.querySelector('iframe');f&&f.contentWindow&&f.contentWindow.postMessage(JSON.stringify({event:'command',func:sound?'unMute':'mute',args:[]}),'*');return}
  if(e.target.closest('[data-open]')){seenNow(it);return}
  const ob=e.target.closest('[data-o]');if(ob&&it.ty==='q'){if(sl.dataset.done)return;sl.dataset.done=1;const ok=+ob.dataset.o===it.q.a;
