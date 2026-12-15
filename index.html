@@ -898,7 +898,7 @@ let lastDay=todayS();setInterval(()=>{if(todayS()!==lastDay){if(day===lastDay)da
  flushPend();netMsg();
  syncMsg('Verbinde …');const timer=setTimeout(()=>syncMsg('Synchronisierung noch nicht erreichbar'),10000);
  const coll=(name,apply)=>db.collection(name).onSnapshot(sn=>{if(!sn.metadata.fromCache){clearTimeout(timer);syncMsg('Synchronisiert ✓')}
-   const o={};sn.docs.forEach(d=>{o[d.id]=d.data()});apply(o,sn.metadata.fromCache);saveLocal();all()},e=>{clearTimeout(timer);syncMsg('Synchronisierung unterbrochen, lokal gesichert')});
+   const o={};sn.docs.forEach(d=>{o[d.id]=JSON.parse(JSON.stringify(d.data()))});apply(o,sn.metadata.fromCache);saveLocal();all()},e=>{clearTimeout(timer);syncMsg('Synchronisierung unterbrochen, lokal gesichert')});
  let first={};
  const merge=(key,o,cache,conv)=>{ // beim ersten echten Abruf lokale, noch nicht hochgeladene Einträge nachreichen
   if(!cache&&!first[key]){first[key]=1;Object.keys(st[key]).forEach(k=>{if(!(k in o)){const v=st[key][k];o[k]=conv?conv(v,true):v;write(key==='checks'?'checks/'+k:key+'/'+k,key==='checks'?{v:true,at:Date.now()}:v)}})}
@@ -914,8 +914,8 @@ let lastDay=todayS();setInterval(()=>{if(todayS()!==lastDay){if(day===lastDay)da
  coll('sitzung',(o,c)=>merge('sitzung',o,c,v=>({...v})));
  coll('probe',(o,c)=>{merge('probe',o,c,v=>({...v}));window.UNI&&UNI.onProbeSync&&UNI.onProbeSync()});
  db.doc('trainer/main').onSnapshot(sn=>{if(sn.exists){const d=sn.data();const n=JSON.parse(JSON.stringify(d));if(JSON.stringify(n)!==JSON.stringify(st.tr)){st.tr=n;saveLocal();renderSubs();renderDay();initTrainer()}}else if(!sn.metadata.fromCache&&Object.keys(st.tr.S.stats||{}).length)write('trainer/main',st.tr)},()=>{});
- db.collection('tutor').onSnapshot(sn=>{if(sn.metadata.fromCache)return;const o={};sn.docs.forEach(d=>{o[d.id]=d.data()});window.UNI&&UNI.onTutorSync&&UNI.onTutorSync(o)},()=>{});
- db.doc('settings/main').onSnapshot(sn=>{if(sn.exists){st.set={...sn.data()};saveLocal();all()}},()=>{});
+ db.collection('tutor').onSnapshot(sn=>{if(sn.metadata.fromCache)return;const o={};sn.docs.forEach(d=>{o[d.id]=JSON.parse(JSON.stringify(d.data()))});window.UNI&&UNI.onTutorSync&&UNI.onTutorSync(o)},()=>{});
+ db.doc('settings/main').onSnapshot(sn=>{if(sn.exists){st.set=JSON.parse(JSON.stringify(sn.data()));saveLocal();all()}},()=>{});
 })();
 
 /* ---------- Farbschema (pro Gerät) ---------- */

@@ -57,7 +57,7 @@ const refreshK=()=>{inject();U.allK&&U.allK();renderEK()};
 
 // Sync mit db (eigene Sammlung, unabhängig von index.html)
 (async()=>{let db=null;try{db=await claude.use('db')}catch(e){}if(!db)return;let first=false;
- db.collection('eigenkarten').onSnapshot(sn=>{const o={};sn.docs.forEach(d=>{o[d.id]=d.data()});
+ db.collection('eigenkarten').onSnapshot(sn=>{const o={};sn.docs.forEach(d=>{o[d.id]=JSON.parse(JSON.stringify(d.data()))});
   if(!sn.metadata.fromCache&&!first){first=true;Object.keys(st.eigen).forEach(k=>{if(!(k in o)&&st.eigen[k]){o[k]=st.eigen[k];U.write('eigenkarten/'+k,st.eigen[k])}})}
   st.eigen=o;try{const c=JSON.parse(localStorage.getItem('uniapp')||'{}');c.eigen=o;localStorage.setItem('uniapp',JSON.stringify(c))}catch(e){}
   refreshK()},()=>{})})();
