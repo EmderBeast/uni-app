@@ -323,7 +323,7 @@ table{max-width:100%}
  <div class="wrap top">
   <a class="brand" href="#heute"><span class="logo" aria-hidden="true">E</span><span>Emres Uni<small>WiSe 26/27</small></span></a>
   <nav class="tabs" aria-label="Ansichten">
-    <a href="#heute">Heute</a><a href="#stundenplan">Stundenplan</a><a href="#karten">Karten</a><a href="#shorts">Shorts</a><a href="#tutor">Tutor</a><a href="#training">Trainer</a><a href="#blatt">Übungsblatt</a><a href="#fehler">Fehlerheft</a><a href="#probe">Probeklausur</a><a href="#statistik">Statistik</a><a href="#pruefungen">Prüfungen</a><a href="#faecher">Fächer</a><a href="#notizen">Notizen</a><a href="professor.html">Professor 🎧</a>
+    <a href="#heute">Heute</a><a href="#stundenplan">Stundenplan</a><a href="#karten">Karten</a><a href="#shorts">Shorts</a><a href="#tutor">Tutor</a><a href="#training">Trainer</a><a href="#blatt">Übungsblatt</a><a href="#fehler">Fehlerheft</a><a href="#probe">Probeklausur</a><a href="#statistik">Statistik</a><a href="#pruefungen">Prüfungen</a><a href="#faecher">Fächer</a><a href="#folien">Folien</a><a href="#notizen">Notizen</a><a href="professor.html">Professor 🎧</a>
   </nav>
   <span class="sync" id="sync">Lädt …</span>
   <a class="icb2 mobx" href="#stundenplan" aria-label="Stundenplan" title="Stundenplan"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 13h3M8 17h3M14 13h2"/></svg></a><a class="icb2 mobx" href="#probe" aria-label="Probeklausur" title="Probeklausur"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg></a><a class="icb2 mobx" href="#statistik" aria-label="Statistik" title="Statistik"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></a><a class="icb2 mobx" href="professor.html" aria-label="Professor (Audio)" title="Professor"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="3" y="14" width="4" height="7" rx="1.5"/><rect x="17" y="14" width="4" height="7" rx="1.5"/></svg></a>
@@ -464,6 +464,14 @@ table{max-width:100%}
    <div id="notes"></div>
   </div>
  </section>
+ <!-- FOLIEN -->
+ <section class="view" id="v-folien">
+  <div class="card">
+   <h2>Folien, überarbeitet</h2>
+   <p class="muted" style="margin:0 0 10px">Alle Lernseiten, die aus den Vorlesungsfolien gebaut wurden: erklärt, mit Grafiken, Übungen und Lösungen. Öffnet jeweils in einem eigenen Fenster.</p>
+   <div id="folList"></div>
+  </div>
+ </section>
 </main>
 
 <nav class="bnav" aria-label="Ansichten">
@@ -476,6 +484,7 @@ table{max-width:100%}
  <a href="#fehler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h11l3 3v13H5z"/><path d="M9 9l6 6M15 9l-6 6"/></svg>Fehler</a>
  <a href="#pruefungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>Termine</a>
  <a href="#faecher"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/></svg>Fächer</a>
+ <a href="#folien"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8"/></svg>Folien</a>
  <a href="#notizen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h14v16H5zM8 9h8M8 13h8M8 17h5"/></svg>Notizen</a>
 </nav>
 <div class="toast" id="toast" role="status"></div>
@@ -494,10 +503,10 @@ const SUBJ=[
   links:[['Teil 1 · Grundlagen, Funktionen, Polynome, komplexe Zahlen',LS.T1],['Teil 2 · Vektoren, Grenzwerte, Ableitung, Taylor',LS.T2],['Teil 3 · Integralrechnung',LS.T3],['Teil 4 · Matrizen und LGS',LS.T4],['Klausurtrainer (in der App)','#training'],['Lernvideos je Thema (YouTube + eigene)','lernvideos.html#m'],['Eigene Animationen (10)','videos.html'],['MATLAB-Praktikum (Testat)','matlab.html'],['Moodle (Gurris)',MO+'640'],['Sciebo-Videos','https://hs-bochum.sciebo.de/s/TOpKiRaakwWCj32']],
   more:[['Teil 5 · DGL (Mathe 2)',LS.T5],['Teil 6 · Mehrdim. Analysis (Mathe 2)',LS.T6]],
   topics:['Elementare Funktionen (Monotonie, Beschränktheit, D/W)','Komplexe Zahlen und Wurzelziehen','Polynome (Horner, Nullstellen, Linearfaktoren)','Grenzwerte und Stetigkeit','Differentialrechnung (Regeln, Extrema, Wendepunkte)','Taylor-Polynome','Integralrechnung (Methoden, Flächen)','Partialbruchzerlegung','Vektoren, Kreuz- und Spatprodukt','Matrizen, Rang, Determinante','LGS homogen/inhomogen, mit Parameter']},
- {k:'pm',n:'Produktionsmanagement',c:'var(--pm)',hex:'#e07a2e',date:'2027-02-08',time:'16:00 oder 17:30',room:'H9, C0/C1/C3/C5-Räume',form:'Elektronische Prüfung',prof:'Dr. Tenberge',note:'Gruppe (16:00/17:30) kommt ca. 1 Woche vorher in Moodle',pages:[['Produktionsmanagement lernen',A+'6aiD85PTgVaeP8ubmuUhyu']],links:[['Lernvideos je Thema','lernvideos.html#pm'],['Moodle (Tenberge)',MO+'2047']]},
+ {k:'pm',n:'Produktionsmanagement',c:'var(--pm)',hex:'#e07a2e',date:'2027-02-08',time:'16:00 oder 17:30',room:'H9, C0/C1/C3/C5-Räume',form:'Elektronische Prüfung',prof:'Dr. Tenberge',note:'Gruppe (16:00/17:30) kommt ca. 1 Woche vorher in Moodle',pages:[['Produktionsmanagement lernen',A+'6aiD85PTgVaeP8ubmuUhyu'],['Übungen mit Lösungen',A+'7dDUqoNDvp2KUUfU7BdiX6#pm']],links:[['Lernvideos je Thema','lernvideos.html#pm'],['Moodle (Tenberge)',MO+'2047']]},
  {k:'inf',n:'Informatik',c:'var(--inf)',hex:'#8a5ad8',date:'2027-02-12',time:'09:00–10:00',room:'C0-08, C0-09, C1-06, C1-07, C3-14',form:'Elektronische Prüfung, 60 Min.',prof:'Prof. Eikelberg',note:'Testat noch ohne Termin',pages:[['Lernseite Informatik',A+'RZqxhomfrPxNTCcbapyAL3']],links:[['Testat: Praktika lernen','informatik-testat.html'],['Lernvideos je Thema','lernvideos.html#inf'],['Moodle (Eikelberg)',MO+'11577']]},
- {k:'wr',n:'Wirtschaftsrecht',c:'var(--wr)',hex:'#cf3553',date:'2027-02-15',time:'13:30–15:00',room:'Hörsaal H9',form:'Klausur, 90 Min.',prof:'Prof. Ünsal / Zeller',note:'',pages:[['Wirtschaftsrecht lernen',A+'RHRbpXgYa5YG4f2f3x6MJF']],links:[['Lernvideos je Thema','lernvideos.html#wr'],['Moodle (WR)',MO+'11739']]},
- {k:'mk',n:'Grundlagen Marketing',c:'var(--mk)',hex:'#14a08a',date:'2027-02-18',time:'08:30–10:00',room:'Blue Box, H9',form:'Klausur, 90 Min.',prof:'Prof. Riegermann',note:'Riegermanns Skript ist die Hauptquelle',pages:[['Lernseite Grundlagen Marketing',A+'BPFFPmcnDZwP8uVt1PrbC9']],links:[['Lernvideos je Thema','lernvideos.html#mk'],['Moodle (Riegermann)',MO+'6660'],['Moodle (Schlottmann)',MO+'5909']]}
+ {k:'wr',n:'Wirtschaftsrecht',c:'var(--wr)',hex:'#cf3553',date:'2027-02-15',time:'13:30–15:00',room:'Hörsaal H9',form:'Klausur, 90 Min.',prof:'Prof. Ünsal / Zeller',note:'',pages:[['Wirtschaftsrecht lernen',A+'RHRbpXgYa5YG4f2f3x6MJF'],['Übungsfälle mit Lösungen (ZR 7–9)',A+'7dDUqoNDvp2KUUfU7BdiX6#wr']],links:[['Lernvideos je Thema','lernvideos.html#wr'],['Moodle (WR)',MO+'11739']]},
+ {k:'mk',n:'Grundlagen Marketing',c:'var(--mk)',hex:'#14a08a',date:'2027-02-18',time:'08:30–10:00',room:'Blue Box, H9',form:'Klausur, 90 Min.',prof:'Prof. Riegermann',note:'Riegermanns Skript ist die Hauptquelle',pages:[['Lernseite Grundlagen Marketing',A+'BPFFPmcnDZwP8uVt1PrbC9'],['Übungen mit Lösungen (alle 58)',A+'FnvAH7htTW7hqREaRhn5aC']],links:[['Lernvideos je Thema','lernvideos.html#mk'],['Moodle (Riegermann)',MO+'6660'],['Moodle (Schlottmann)',MO+'5909']]}
 ];
 const TRT={fkt:['Funktionen & Polynome','T1'],kz:['Komplexe Zahlen','T1'],gw:['Grenzwerte & Stetigkeit','T2'],abl:['Ableitung & Taylor','T2'],int:['Integral & Partialbrüche','T3'],vek:['Vektoren','T2'],la:['Matrizen, LGS & Vektorräume','T4']};
 const SK=Object.fromEntries(SUBJ.map(s=>[s.k,s]));
@@ -591,7 +600,14 @@ const syncEl=document.getElementById('sync');
 function syncMsg(t){syncEl.textContent=t}
 
 /* ---------- Ansichten ---------- */
-const V=['heute','stundenplan','lernen','shorts','karten','tutor','training','blatt','fehler','probe','statistik','pruefungen','faecher','notizen'];
+const V=['heute','stundenplan','lernen','shorts','karten','tutor','training','blatt','fehler','probe','statistik','pruefungen','faecher','folien','notizen'];
+{const AU='https://claude.ai/artifact/',FOL=[
+ ['Mathe 1 & 2 (Gurris)','var(--m)',[['Teil 1: Grundlagen bis komplexe Zahlen (Folie 1–146)',AU+'DEkjoJza5P8kf74ETttTcY'],['Teil 2',AU+'BhmQjuQbA2GXyfJespUzTs'],['Teil 3: Integralrechnung (Folie 296–361)',AU+'TmDC5VpVAJ21wiv6dtBYeg'],['Teil 4',AU+'KW168haZVVD9xMMfFsC3FK'],['Teil 5: Differentialgleichungen (Folie 498–565, Mathe 2)',AU+'RC7RSdXxh1acxNKEb4c5aX'],['Teil 6',AU+'6niTeiEUv8y1aMccZB8R5i'],['Erklärvideos',  'videos.html'],['MATLAB-Praktikum','matlab.html']]],
+ ['Informatik (Eikelberg)','var(--inf)',[['Lernseite Informatik',AU+'RZqxhomfrPxNTCcbapyAL3'],['Testat: Praktika lernen','informatik-testat.html']]],
+ ['Produktionsmanagement (Tenberge)','var(--pm)',[['Produktionsmanagement lernen',AU+'6aiD85PTgVaeP8ubmuUhyu'],['Übungen mit Lösungen (PM 1, 2, 3, 5)',AU+'7dDUqoNDvp2KUUfU7BdiX6#pm']]],
+ ['Wirtschaftsrecht','var(--wr)',[['Wirtschaftsrecht lernen',AU+'RHRbpXgYa5YG4f2f3x6MJF'],['Übungsfälle mit Lösungen (ZR 7–9)',AU+'7dDUqoNDvp2KUUfU7BdiX6#wr']]],
+ ['Grundlagen Marketing','var(--mk)',[['Lernseite Grundlagen Marketing',AU+'BPFFPmcnDZwP8uVt1PrbC9'],['Übungen mit Lösungen (alle 58)',AU+'FnvAH7htTW7hqREaRhn5aC']]]];
+ const el=document.getElementById('folList');if(el)el.innerHTML=FOL.map(g=>`<h3 style="margin:16px 0 6px;border-left:4px solid ${g[1]};padding-left:8px">${g[0]}</h3><div style="display:grid;gap:6px">${g[2].map(p=>`<a class="btn ghost" style="justify-content:flex-start;text-decoration:none;min-height:44px;display:flex;align-items:center" href="${p[1]}"${p[1].startsWith('http')?' target="_blank" rel="noopener"':''}>${p[0]}</a>`).join('')}</div>`).join('')}
 function route(){const hs=location.hash.slice(1).split('/'),h=hs[0];const v=V.includes(h)?h:'heute';
  if(v==='karten'){kKatex();if(hs[1]==='lexikon'){const d=document.getElementById('klex');if(d){d.open=true;renderLex();setTimeout(()=>d.scrollIntoView({block:'start'}),60)}}if(hs[1]&&(hs[1]==='alle'||KSN[hs[1]])&&kf!==hs[1]){kf=hs[1];kcur=null;kshown=false}renderKarten()}
  if(v==='faecher'&&typeof kF==='function')renderSubs();
